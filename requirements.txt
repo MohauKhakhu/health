@@ -1,0 +1,28 @@
+# Django & Geo
+Django>=4.2,<5.0
+Pillow>=10.0
+psycopg[binary]>=3.1
+psycopg[pool]
+dj-database-url>=2.1
+django-environ>=0.11
+
+# GeoDjango (use system GDAL/GEOS or docker image with postgis)
+# PostGIS is used via PostgreSQL in Docker
+
+# Maps & frontend
+django-leaflet>=0.29
+django-crispy-forms>=2.1
+crispy-bootstrap5>=2024.2
+
+# Auth & security
+django-allauth>=0.57  # optional; we use built-in first
+
+# HTMX for dynamic UI
+django-htmx>=1.17
+
+# Production
+gunicorn>=21.0
+whitenoise>=6.6
+
+# Dev
+python-dotenv>=1.0

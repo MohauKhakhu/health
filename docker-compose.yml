@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-jalusi_med}
+      POSTGRES_USER: ${POSTGRES_USER:-jalusi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jalusi_secret}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-jalusi} -d ${POSTGRES_DB:-jalusi_med}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    command: >
+      sh -c "echo 'Waiting for database (PostGIS may take ~1 min on first start)...' &&
+             sleep 10 &&
+             python manage.py migrate --noinput &&
+             echo 'Migrations done.' &&
+             python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+    ports:
+      - "8000:8000"
+    environment:
+      # sslmode=disable avoids protocol issues that can cause 'invalid length of startup packet'
+      DATABASE_URL: postgres://jalusi:jalusi_secret@db:5432/jalusi_med?sslmode=disable
+      DJANGO_SETTINGS_MODULE: config.settings
+      SECRET_KEY: dev-secret-key-change-in-production
+      DEBUG: "true"
+      ALLOWED_HOSTS: "localhost,127.0.0.1,0.0.0.0"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  static_volume:
+  media_volume:
