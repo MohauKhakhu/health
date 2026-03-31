@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Practice settings – Jalusi Med{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Practice settings</h1>
+  <p class="text-muted">Configure practice details and email/notification settings. Single practice only; no cross-org.</p>
+</div>
+
+{% if practice %}
+<div class="card mt-2">
+  <div class="card-header">Practice details</div>
+  <div class="card-body">
+    <dl class="dl-inline">
+      <dt>Name</dt><dd>{{ practice.name }}</dd>
+      <dt>Address</dt><dd>{{ practice.address|default:"—" }}</dd>
+      <dt>Phone</dt><dd>{{ practice.phone|default:"—" }}</dd>
+      <dt>Email</dt><dd>{{ practice.email|default:"—" }}</dd>
+    </dl>
+    <p class="small text-muted mb-0">Edit in Django admin or add a settings form here.</p>
+  </div>
+</div>
+<div class="card mt-2">
+  <div class="card-header">Email / notifications</div>
+  <div class="card-body">
+    <p class="text-muted small mb-0">Configure SMTP and Twilio in server settings (DEFAULT_FROM_EMAIL, TWILIO_*). Patient notification preferences are per patient.</p>
+  </div>
+</div>
+{% else %}
+<div class="card mt-2">
+  <div class="card-body">
+    <p class="text-muted mb-0">No practice assigned to your account.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

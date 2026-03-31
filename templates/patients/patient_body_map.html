@@ -1,0 +1,76 @@
+{% extends "layouts/premium_patient_shell.html" %}
+{% block title %}Body map – Jalusi Med{% endblock %}
+{% block patient_topbar_title %}Pain locations{% endblock %}
+
+{% block app_main %}
+<div class="care-page">
+  <div class="care-page__intro">
+    <h1 class="care-page__h1">Interactive body map</h1>
+    <p class="care-page__lead">Tap areas where you feel discomfort. A 3D model can replace this view when integrated; this 2D diagram works on all devices.</p>
+  </div>
+
+  <div class="body-map-layout glass-card">
+    <form method="post" id="body-map-form">
+      {% csrf_token %}
+      <input type="hidden" name="regions" id="body-regions-input" value="{{ saved_regions|join:',' }}">
+      <div class="body-map-svg-wrap" role="application" aria-label="Front body diagram. Tap a region.">
+        <svg class="body-map-svg" viewBox="0 0 200 360" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <ellipse cx="100" cy="38" rx="28" ry="34" class="body-region" data-region="head" />
+          <path d="M70 72 Q100 62 130 72 L125 120 L75 120 Z" class="body-region" data-region="chest" />
+          <path d="M75 118 L125 118 L128 175 L72 175 Z" class="body-region" data-region="abdomen" />
+          <path d="M70 72 L55 130 L62 175 L72 175 L75 120 Z" class="body-region" data-region="left_arm" />
+          <path d="M130 72 L145 130 L138 175 L128 175 L125 120 Z" class="body-region" data-region="right_arm" />
+          <path d="M72 175 L88 175 L85 290 L70 290 Z" class="body-region" data-region="left_leg" />
+          <path d="M112 175 L128 175 L130 290 L115 290 Z" class="body-region" data-region="right_leg" />
+        </svg>
+        <ul class="body-legend">
+          <li><button type="button" class="body-legend__btn" data-region="head">Head / neck</button></li>
+          <li><button type="button" class="body-legend__btn" data-region="chest">Chest</button></li>
+          <li><button type="button" class="body-legend__btn" data-region="abdomen">Abdomen</button></li>
+          <li><button type="button" class="body-legend__btn" data-region="left_arm">Left arm</button></li>
+          <li><button type="button" class="body-legend__btn" data-region="right_arm">Right arm</button></li>
+          <li><button type="button" class="body-legend__btn" data-region="left_leg">Left leg</button></li>
+          <li><button type="button" class="body-legend__btn" data-region="right_leg">Right leg</button></li>
+        </ul>
+      </div>
+      <div class="body-map-actions">
+        <p class="care-page__muted small mb-1">Selected: <strong id="body-selected-label">{% if saved_regions %}{{ saved_regions|join:", " }}{% else %}None{% endif %}</strong></p>
+        <button type="submit" class="btn btn-primary">Save for my doctor</button>
+        <button type="button" class="btn btn-outline" id="body-clear">Clear</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+(function() {
+  var selected = new Set((document.getElementById("body-regions-input").value || "").split(",").filter(Boolean));
+  var input = document.getElementById("body-regions-input");
+  var label = document.getElementById("body-selected-label");
+  function sync() {
+    input.value = Array.from(selected).join(",");
+    label.textContent = selected.size ? Array.from(selected).join(", ") : "None";
+    document.querySelectorAll(".body-region").forEach(function(el) {
+      var r = el.getAttribute("data-region");
+      el.classList.toggle("is-selected", selected.has(r));
+    });
+    document.querySelectorAll(".body-legend__btn").forEach(function(btn) {
+      var r = btn.getAttribute("data-region");
+      btn.classList.toggle("is-selected", selected.has(r));
+    });
+  }
+  function toggle(r) {
+    if (!r) return;
+    if (selected.has(r)) selected.delete(r); else selected.add(r);
+    sync();
+  }
+  document.querySelectorAll(".body-region").forEach(function(el) {
+    el.addEventListener("click", function() { toggle(el.getAttribute("data-region")); });
+  });
+  document.querySelectorAll(".body-legend__btn").forEach(function(btn) {
+    btn.addEventListener("click", function() { toggle(btn.getAttribute("data-region")); });
+  });
+  document.getElementById("body-clear").addEventListener("click", function() { selected.clear(); sync(); });
+  sync();
+})();
+</script>
+{% endblock %}

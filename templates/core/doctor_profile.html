@@ -1,0 +1,104 @@
+{% extends "layouts/premium_doctor_shell.html" %}
+{% load static %}
+
+{% block title %}My profile – Doctor – Jalusi Med{% endblock %}
+{% block doctor_topbar_title %}Doctor profile{% endblock %}
+
+{% block app_main %}
+<section class="doctor-profile-page">
+  <a href="{% url 'core:doctor_dashboard' %}" class="back-link">
+    <svg class="icon icon--sm" focusable="false"><use href="#icon-arrow-left"/></svg>
+    Back to dashboard
+  </a>
+
+  <section class="doctor-profile-overview glass-card glass-card--flat">
+    <div class="doctor-profile-overview__head">
+      <h1 class="doctor-profile-overview__title">Profile & preferences</h1>
+      <p class="doctor-profile-overview__sub">Keep your identity and clinical context updated for a smooth workflow.</p>
+    </div>
+    <div class="doctor-profile-overview__stats">
+      <article class="doctor-profile-stat">
+        <span>Practice patients</span>
+        <strong>{{ doctor_profile_total_patients }}</strong>
+      </article>
+      <article class="doctor-profile-stat">
+        <span>Upcoming bookings</span>
+        <strong>{{ doctor_profile_upcoming_appointments }}</strong>
+      </article>
+      <article class="doctor-profile-stat">
+        <span>Draft notes</span>
+        <strong>{{ doctor_profile_draft_notes }}</strong>
+      </article>
+    </div>
+  </section>
+
+  <div class="doctor-profile-layout">
+    <section class="profile-card card">
+      <div class="card-header">My profile</div>
+      <form method="post" action="" enctype="multipart/form-data" class="profile-form">
+        {% csrf_token %}
+        <div class="form-body card-body">
+          <div class="avatar-wrap">
+            {% if object.image %}
+              <img src="{{ object.image.url }}" alt="Your photo" class="avatar-preview" id="avatar-preview">
+            {% else %}
+              <div class="avatar-placeholder" id="avatar-placeholder">
+                <svg class="icon" focusable="false"><use href="#icon-user"/></svg>
+              </div>
+              <img src="" alt="" class="avatar-preview" id="avatar-preview" style="display: none;">
+            {% endif %}
+            <div class="form-group" style="margin-bottom: 0; flex: 1;">
+              <label for="id_image">Profile photo</label>
+              <input type="file" name="image" id="id_image" accept="image/*" class="form-control">
+              {% if form.image.errors %}
+                <ul class="errorlist">{% for e in form.image.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="id_specialization">Specialization</label>
+            <input type="text" name="specialization" id="id_specialization" class="form-control"
+                   placeholder="e.g. General Practice, Cardiology, Pediatrics"
+                   value="{{ form.specialization.value|default:'' }}" maxlength="120">
+            {% if form.specialization.errors %}
+              <ul class="errorlist">{% for e in form.specialization.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            {% endif %}
+          </div>
+
+          <div class="doctor-profile-form-actions">
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <a href="{% url 'core:doctor_dashboard' %}" class="btn btn-outline">Cancel</a>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <aside class="doctor-profile-side glass-card glass-card--flat">
+      <h2 class="care-page__h2">Quick tools</h2>
+      <p class="care-page__muted">Fast links for common doctor workflows.</p>
+      <div class="doctor-profile-side__actions">
+        <a href="{% url 'core:doctor_patients' %}" class="btn btn-outline btn-sm">Open patient list</a>
+        <a href="{% url 'core:doctor_telehealth' %}" class="btn btn-outline btn-sm">Telehealth room</a>
+        <a href="{% url 'core:doctor_dashboard' %}" class="btn btn-outline btn-sm">Dashboard</a>
+      </div>
+      <div class="doctor-profile-side__note">
+        <strong>Tip:</strong> Set your specialization so staff and patients see the right context in shared flows.
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script>
+  document.getElementById('id_image').addEventListener('change', function(e) {
+    var file = e.target.files[0];
+    var preview = document.getElementById('avatar-preview');
+    var placeholder = document.getElementById('avatar-placeholder');
+    if (file && file.type.indexOf('image') !== -1) {
+      var r = new FileReader();
+      r.onload = function() { preview.src = r.result; preview.style.display = 'block'; if (placeholder) placeholder.style.display = 'none'; };
+      r.readAsDataURL(file);
+    }
+  });
+</script>
+{% endblock %}

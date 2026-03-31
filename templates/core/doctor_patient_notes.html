@@ -1,0 +1,69 @@
+{% extends "layouts/premium_doctor_shell.html" %}
+
+{% block title %}Clinical notes – Jalusi Med{% endblock %}
+
+{% block doctor_topbar_title %}Clinical notes{% endblock %}
+
+{% block app_main %}
+<div class="page-header">
+  <div class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'core:doctor_dashboard' %}">Doctor dashboard</a>
+    <span class="breadcrumb-sep">/</span>
+    <a href="{% url 'core:doctor_patients' %}">Patients</a>
+    <span class="breadcrumb-sep">/</span>
+    <a href="{% url 'core:doctor_patient_file' patient.id %}">{{ patient.full_name }}</a>
+    <span class="breadcrumb-sep">/</span>
+    <span>Clinical notes</span>
+  </div>
+  <h1 class="page-title">Clinical notes</h1>
+  <p class="text-muted">Create progress, diagnosis and procedure notes and finalize encounters.</p>
+</div>
+
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <div class="card-header">New note</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+          </div>
+          {% endfor %}
+          <div class="form-actions">
+            <button type="submit" name="save" class="btn btn-primary">Save draft</button>
+            <button type="submit" name="finalize" class="btn btn-outline">Finalize encounter</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-header">Previous notes</div>
+      <div class="card-body">
+        {% if notes %}
+        <ul class="list-unstyled">
+          {% for n in notes %}
+          <li class="mb-2">
+            <strong>{{ n.created_at|date:"d M Y H:i" }}</strong>
+            <span class="small text-muted"> · {{ n.status_display }}</span>
+            <p class="mt-1">{{ n.body }}</p>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty-state">
+          <p class="empty-state-title">No clinical notes yet</p>
+          <p class="small text-muted mb-0">Write your first note for this encounter to start the clinical record.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

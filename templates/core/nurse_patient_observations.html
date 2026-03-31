@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Observations – Jalusi Med{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'core:nurse_dashboard' %}">Nurse dashboard</a>
+    <span class="breadcrumb-sep">/</span>
+    <a href="{% url 'core:nurse_patients' %}">Patients</a>
+    <span class="breadcrumb-sep">/</span>
+    <span>Observations</span>
+  </div>
+  <h1 class="page-title">Observations for {{ patient.full_name }}</h1>
+  <p class="text-muted">Update observation charts for this encounter. This supports the doctor’s clinical decision-making.</p>
+</div>
+
+<div class="card">
+  <div class="card-header">Observation chart</div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+      {% endfor %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Update observations</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card mt-2">
+  <div class="card-header">Recent entries</div>
+  <div class="card-body p-0">
+    {% if observations %}
+    <table class="data-table" role="grid">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Summary</th>
+          <th>Entered by</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in observations %}
+        <tr>
+          <td>{{ o.recorded_at|date:"d M Y H:i" }}</td>
+          <td>{{ o.summary|default:o.body|truncatechars:80 }}</td>
+          <td>{{ o.author_display }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <p class="empty-state-title">No observations yet</p>
+      <p class="small text-muted mb-0">Create observation entries to track how the patient is doing over time.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+

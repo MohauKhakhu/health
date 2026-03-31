@@ -1,0 +1,40 @@
+{% extends "layouts/premium_patient_shell.html" %}
+{% block title %}Appointment details – Jalusi Med{% endblock %}
+{% block patient_topbar_title %}Appointment details{% endblock %}
+
+{% block app_main %}
+<div class="page-header">
+  <h1 class="page-title">Appointment details</h1>
+  <p class="text-muted">View visit details, notes, and booking payment status.</p>
+</div>
+
+<div class="card">
+  <div class="card-header">Visit summary</div>
+  <div class="card-body">
+    <dl class="dl-inline">
+      <dt>Date</dt><dd>{{ appointment.appointment_at|date:"l, d F Y" }}</dd>
+      <dt>Time</dt><dd>{{ appointment.appointment_at|time:"H:i" }}</dd>
+      <dt>Status</dt><dd>{{ appointment.get_status_display }}</dd>
+      <dt>Notes</dt><dd>{{ appointment.notes|default:"—" }}</dd>
+    </dl>
+    <div class="action-buttons mt-2">
+      <a class="btn btn-outline btn-sm" href="{% url 'patient:appointments' %}">Back to appointments</a>
+      <a class="btn btn-outline btn-sm" href="{% url 'patient:health_journey' %}">View full history</a>
+      {% if booking_invoice and booking_invoice.status == "pending" %}
+      <a class="btn btn-primary btn-sm" href="{% url 'patient:pay_invoice' booking_invoice.pk %}">Pay booking amount</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if booking_invoice %}
+<div class="card mt-2">
+  <div class="card-header">Booking payment</div>
+  <div class="card-body">
+    <p class="mb-1"><strong>Invoice:</strong> {{ booking_invoice.number|default:booking_invoice.pk }}</p>
+    <p class="mb-1"><strong>Amount:</strong> {{ booking_invoice.currency }} {{ booking_invoice.amount }}</p>
+    <p class="mb-0"><strong>Status:</strong> {{ booking_invoice.get_status_display }}</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

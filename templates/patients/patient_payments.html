@@ -1,0 +1,136 @@
+{% extends "layouts/premium_patient_shell.html" %}
+{% block title %}Payments – Jalusi Med{% endblock %}
+{% block patient_topbar_title %}Payments{% endblock %}
+
+{% block app_main %}
+<div class="payments-page">
+  <div class="care-page__intro">
+    <h1 class="care-page__h1">One-tap payments</h1>
+    <p class="care-page__lead">PayFast checkout with saved cards and instant digital invoicing when your merchant keys are configured. <strong>PCI:</strong> card data stays with PayFast.</p>
+  </div>
+
+  <div class="glass-card mb-2">
+    <h2 class="care-page__h2">Outstanding invoices</h2>
+    {% if unpaid_invoices %}
+    <table class="data-table data-table--premium" role="grid">
+      <thead>
+        <tr>
+          <th>Invoice</th>
+          <th>Date</th>
+          <th>Amount</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inv in unpaid_invoices %}
+        <tr>
+          <td>{{ inv.number|default:inv.id }}</td>
+          <td>{{ inv.created_at|date:"d M Y" }}</td>
+          <td>{{ inv.currency }} {{ inv.amount }}</td>
+          <td>
+            <button type="button" class="btn btn-primary btn-sm js-open-checkout"
+                    data-pay-url="{% url 'patient:pay_invoice' inv.pk %}"
+                    data-amount="{{ inv.amount }}"
+                    data-currency="{{ inv.currency }}"
+                    data-label="Invoice {{ inv.number|default:inv.id }}">
+              Pay now
+            </button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state" style="padding: 1rem 0;">
+      <p class="empty-state-title mb-0">No outstanding invoices</p>
+    </div>
+    {% endif %}
+    {% if not payfast_enabled %}
+    <p class="small care-page__muted mt-1 mb-0"><strong>Dev mode:</strong> Set <code>PAYFAST_MERCHANT_ID</code> and keys in environment to enable live redirect. Saved cards use PayFast’s tokenisation / subscription APIs.</p>
+    {% endif %}
+  </div>
+
+  <div class="glass-card">
+    <h2 class="care-page__h2">Payment history</h2>
+    {% if payment_history %}
+    <table class="data-table data-table--premium" role="grid">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pay in payment_history %}
+        <tr>
+          <td>{{ pay.paid_at|date:"d M Y" }}</td>
+          <td>Invoice {{ pay.invoice.number|default:pay.invoice_id }} · {{ pay.method }}</td>
+          <td>{{ pay.amount }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="care-page__muted small mb-0">No payment history on file.</p>
+    {% endif %}
+  </div>
+
+  <div class="glass-card mt-2">
+    <h2 class="care-page__h2">Practice contact</h2>
+    {% if patient and patient.practice %}
+    <p class="mb-0"><strong>{{ patient.practice.name }}</strong><br>
+      {% if patient.practice.phone %}<span class="care-page__muted">Phone: {{ patient.practice.phone }}</span><br>{% endif %}
+      {% if patient.practice.email %}<span class="care-page__muted">Email: {{ patient.practice.email }}</span>{% endif %}
+    </p>
+    {% else %}
+    <p class="care-page__muted mb-0">Contact your practice for account enquiries.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="checkout-drawer" id="checkout-drawer" hidden aria-hidden="true">
+  <div class="checkout-drawer__backdrop js-close-checkout" tabindex="-1"></div>
+  <div class="checkout-drawer__panel glass-card" role="dialog" aria-labelledby="checkout-title" aria-modal="true">
+    <button type="button" class="checkout-drawer__close js-close-checkout" aria-label="Close">&times;</button>
+    <h2 id="checkout-title" class="care-page__h2">Checkout</h2>
+    <p class="care-page__muted small" id="checkout-summary"></p>
+    <ul class="checkout-features">
+      <li>PayFast secure hosted payment</li>
+      <li>Optional saved card (PayFast tokenisation)</li>
+      <li>Instant digital invoice receipt</li>
+    </ul>
+    <div class="checkout-drawer__actions">
+      <a href="#" class="btn btn-primary" id="checkout-confirm">Continue to PayFast</a>
+      <button type="button" class="btn btn-outline js-close-checkout">Cancel</button>
+    </div>
+    <p class="small care-page__muted mb-0">If PayFast is not configured, you’ll see an info message after continue.</p>
+  </div>
+</div>
+
+<script>
+(function() {
+  var drawer = document.getElementById("checkout-drawer");
+  var summary = document.getElementById("checkout-summary");
+  var confirmLink = document.getElementById("checkout-confirm");
+  document.querySelectorAll(".js-open-checkout").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var amount = btn.getAttribute("data-amount");
+      var cur = btn.getAttribute("data-currency");
+      var label = btn.getAttribute("data-label");
+      var payUrl = btn.getAttribute("data-pay-url");
+      summary.textContent = label + " · " + cur + " " + amount;
+      confirmLink.href = payUrl || "#";
+      drawer.hidden = false;
+      drawer.setAttribute("aria-hidden", "false");
+    });
+  });
+  document.querySelectorAll(".js-close-checkout").forEach(function(el) {
+    el.addEventListener("click", function() {
+      drawer.hidden = true;
+      drawer.setAttribute("aria-hidden", "true");
+    });
+  });
+})();
+</script>
+{% endblock %}

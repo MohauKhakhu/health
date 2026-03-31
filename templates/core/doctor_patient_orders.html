@@ -1,0 +1,79 @@
+{% extends "layouts/premium_doctor_shell.html" %}
+
+{% block title %}Lab & imaging orders – Jalusi Med{% endblock %}
+
+{% block doctor_topbar_title %}Orders{% endblock %}
+
+{% block app_main %}
+<div class="page-header">
+  <div class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'core:doctor_dashboard' %}">Doctor dashboard</a>
+    <span class="breadcrumb-sep">/</span>
+    <a href="{% url 'core:doctor_patients' %}">Patients</a>
+    <span class="breadcrumb-sep">/</span>
+    <a href="{% url 'core:doctor_patient_file' patient.id %}">{{ patient.full_name }}</a>
+    <span class="breadcrumb-sep">/</span>
+    <span>Lab & imaging orders</span>
+  </div>
+  <h1 class="page-title">Lab & imaging orders</h1>
+  <p class="text-muted">Create and track investigations associated with this encounter.</p>
+</div>
+
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <div class="card-header">New order</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+          </div>
+          {% endfor %}
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Place order</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-header">Orders & status</div>
+      <div class="card-body p-0">
+        {% if orders %}
+        <table class="data-table" role="grid">
+          <thead>
+            <tr>
+              <th>Ordered at</th>
+              <th>Type</th>
+              <th>Test / study</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in orders %}
+            <tr>
+              <td>{{ o.created_at|date:"d M Y H:i" }}</td>
+              <td>{{ o.kind_display }}</td>
+              <td>{{ o.name }}</td>
+              <td>{{ o.status_display }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+          <p class="empty-state-title">No orders yet</p>
+          <p class="small text-muted mb-0">Place a lab or imaging order to start investigations for this patient.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

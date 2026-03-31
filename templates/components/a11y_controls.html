@@ -1,0 +1,53 @@
+<div class="a11y-toolbar" role="toolbar" aria-label="Display and accessibility">
+  <span class="a11y-toolbar__label">Display</span>
+  <button type="button" class="a11y-btn" data-theme="light" title="Light mode">Light</button>
+  <button type="button" class="a11y-btn" data-theme="dark" title="Dark mode">Dark</button>
+  <button type="button" class="a11y-btn" data-contrast="high" title="High contrast">Contrast</button>
+  <span class="a11y-toolbar__sep" aria-hidden="true"></span>
+  <button type="button" class="a11y-btn" data-font="sm" title="Smaller text">A−</button>
+  <button type="button" class="a11y-btn" data-font="md" title="Default text">A</button>
+  <button type="button" class="a11y-btn" data-font="lg" title="Larger text">A+</button>
+</div>
+<script>
+(function() {
+  var root = document.documentElement;
+  function load() {
+    var t = localStorage.getItem("jm-theme");
+    var c = localStorage.getItem("jm-contrast");
+    var f = localStorage.getItem("jm-font") || "md";
+    if (t === "dark") root.setAttribute("data-theme", "dark");
+    else root.removeAttribute("data-theme");
+    if (c === "high") root.setAttribute("data-contrast", "high");
+    else root.removeAttribute("data-contrast");
+    root.classList.remove("font-scale-sm", "font-scale-md", "font-scale-lg");
+    root.classList.add("font-scale-" + f);
+  }
+  load();
+  document.querySelectorAll(".a11y-btn[data-theme]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var v = btn.getAttribute("data-theme");
+      if (v === "dark") { localStorage.setItem("jm-theme", "dark"); root.setAttribute("data-theme", "dark"); }
+      else { localStorage.removeItem("jm-theme"); root.removeAttribute("data-theme"); }
+    });
+  });
+  document.querySelectorAll(".a11y-btn[data-contrast]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      if (root.getAttribute("data-contrast") === "high") {
+        localStorage.removeItem("jm-contrast");
+        root.removeAttribute("data-contrast");
+      } else {
+        localStorage.setItem("jm-contrast", "high");
+        root.setAttribute("data-contrast", "high");
+      }
+    });
+  });
+  document.querySelectorAll(".a11y-btn[data-font]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var f = btn.getAttribute("data-font");
+      localStorage.setItem("jm-font", f);
+      root.classList.remove("font-scale-sm", "font-scale-md", "font-scale-lg");
+      root.classList.add("font-scale-" + f);
+    });
+  });
+})();
+</script>

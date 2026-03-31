@@ -1,0 +1,79 @@
+{% extends "layouts/premium_patient_shell.html" %}
+{% block title %}{{ title }} – Jalusi Med{% endblock %}
+{% block patient_topbar_title %}{{ title }}{% endblock %}
+
+{% block app_main %}
+<div class="page-header">
+  <h1 class="page-title">{{ title }}</h1>
+  <p class="text-muted">Choose a date and time, pick your preferred doctor (optional), then select your preferred practice. You will pay the booking amount after submitting.</p>
+</div>
+
+{% if specialties %}
+<div class="card mb-2">
+  <div class="card-header">Browse doctors by specialization</div>
+  <div class="card-body">
+    <p class="text-muted small mb-2">Example: tap <strong>Dentistry</strong> to see dentists with photos.</p>
+    <div class="jm-grid jm-grid--specialties">
+      {% for s in specialties %}
+        <a class="jm-tile" href="{% url 'patient:doctor_specialty' slug=s|slugify %}">
+          <div class="jm-tile__kicker">Specialization</div>
+          <div class="jm-tile__title">{{ s }}</div>
+          <div class="jm-tile__meta">View doctors</div>
+        </a>
+      {% endfor %}
+    </div>
+    <div class="mt-2">
+      <a class="btn btn-outline btn-sm" href="{% url 'patient:doctor_browse' %}">Open full directory</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">{{ title }}</div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<p class="small text-muted mb-0 mt-1">{{ field.help_text }}</p>{% endif %}
+          {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="form-actions mt-2">
+          <button type="submit" class="btn btn-primary">Save</button>
+          <a class="btn btn-ghost" href="{% url 'patient:appointments' %}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Available practices</div>
+    <div class="card-body">
+      {% if available_practices %}
+      <ul class="list-unstyled mb-0">
+        {% for p in available_practices %}
+        <li class="doc-item" style="border-bottom: 1px solid var(--color-border); padding: 0.7rem 0;">
+          <span class="doc-item-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-building"/></svg></span>
+          <span>
+            <strong>{{ p.name }}</strong><br>
+            <span class="small text-muted">
+              {% if p.phone %}{{ p.phone }}{% endif %}
+              {% if p.phone and p.email %} · {% endif %}
+              {% if p.email %}{{ p.email }}{% endif %}
+            </span>
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-muted mb-0">No practices are currently listed.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

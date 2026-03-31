@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}User management – Jalusi Med{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+  <div>
+    <h1 class="page-title">User management</h1>
+    <p class="text-muted">Manage staff accounts, roles, and permissions. Scoped to your practice; no cross-org access.</p>
+  </div>
+  {% if practice %}
+  <a href="{% url 'core:invite_doctor' %}" class="btn btn-primary">Invite doctor</a>
+  {% endif %}
+</div>
+
+<div class="card mt-2">
+  <div class="card-header">Staff</div>
+  <div class="card-body p-0">
+    {% if staff %}
+    <table class="data-table" role="grid">
+      <thead>
+        <tr><th>User</th><th>Role</th></tr>
+      </thead>
+      <tbody>
+        {% for p in staff %}
+        <tr>
+          <td>{{ p.user.get_full_name|default:p.user.email }}</td>
+          <td>{{ p.role.name|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <p class="empty-state-title">No staff in this practice</p>
+      <p class="small text-muted mb-0">Add users and assign roles in Django admin, or configure practice first.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

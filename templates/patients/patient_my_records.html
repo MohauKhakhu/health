@@ -1,0 +1,77 @@
+{% extends "layouts/premium_patient_shell.html" %}
+{% block title %}My records – Jalusi Med{% endblock %}
+{% block patient_topbar_title %}My records{% endblock %}
+
+{% block app_main %}
+<div class="page-header">
+  <h1 class="page-title">My records</h1>
+  <p class="text-muted">Your medical information is read-only. You cannot view other patients, staff schedules, or clinical notes. Contact the practice to update details.</p>
+</div>
+
+<div class="card">
+  <div class="card-header">Demographics</div>
+  <div class="card-body">
+    <dl class="dl-inline">
+      <dt>Name</dt><dd>{{ patient.full_name }}</dd>
+      <dt>ID number</dt><dd>{{ patient.id_number|default:"—" }}</dd>
+      <dt>Date of birth</dt><dd>{{ patient.date_of_birth|date:"d M Y"|default:"—" }}</dd>
+      <dt>Phone</dt><dd>{{ patient.phone|default:"—" }}</dd>
+      <dt>Email</dt><dd>{{ patient.email|default:"—" }}</dd>
+      <dt>Address</dt><dd>{{ patient.address|default:"—" }}</dd>
+      <dt>Medical aid</dt><dd>{{ patient.medical_aid_name|default:"—" }} {{ patient.medical_aid_number|default:"" }}</dd>
+    </dl>
+  </div>
+</div>
+
+<div class="card mt-2">
+  <div class="card-header">Documents</div>
+  <div class="card-body">
+    {% if documents %}
+    <ul class="list-unstyled mb-0">
+      {% for doc in documents %}
+      <li class="doc-item">
+        <span class="doc-item-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-document"/></svg></span>
+        <span><span class="text-muted">{{ doc.get_document_type_display }}</span> {{ doc.name|default:doc.file.name }} · {{ doc.uploaded_at|date:"d M Y" }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-muted mb-0">No documents on file.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card mt-2">
+  <div class="card-header">Request record change</div>
+  <div class="card-body">
+    <p class="text-muted small">Select the information to update. An admin reviews and applies approved changes.</p>
+    <form method="post" action="{% url 'patient:record_change_request' %}">
+      {% csrf_token %}
+      {% for field in record_change_form %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<p class="small text-muted mb-0 mt-1">{{ field.help_text }}</p>{% endif %}
+        {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary btn-sm">Submit change request</button>
+    </form>
+    {% if record_change_requests %}
+    <hr>
+    <p class="small text-muted mb-1">Recent requests</p>
+    <ul class="list-unstyled mb-0">
+      {% for req in record_change_requests %}
+      <li class="doc-item">
+        <span class="doc-item-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-document"/></svg></span>
+        <span>
+          <strong>{{ req.get_status_display }}</strong> · {{ req.created_at|date:"d M Y H:i" }}<br>
+          <span class="small text-muted">{{ req.requested_fields }}</span>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

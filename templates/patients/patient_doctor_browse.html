@@ -1,0 +1,27 @@
+{% extends "layouts/premium_patient_shell.html" %}
+{% block title %}Find a doctor – Jalusi Med{% endblock %}
+{% block patient_topbar_title %}Find a doctor{% endblock %}
+
+{% block app_main %}
+<div class="page-header">
+  <h1 class="page-title">Find a doctor</h1>
+  <p class="text-muted">Pick a specialization (for example <strong>Dentistry</strong>) to see doctors with photos.</p>
+</div>
+
+{% if specialties %}
+  <div class="jm-grid jm-grid--specialties">
+    {% for s in specialties %}
+      <a class="jm-tile" href="{% url 'patient:doctor_specialty' slug=s|slugify %}">
+        <div class="jm-tile__kicker">Specialization</div>
+        <div class="jm-tile__title">{{ s }}</div>
+        <div class="jm-tile__meta">View doctors</div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="glass-card empty-state" style="padding: 1.75rem;">
+    <p class="empty-state-title">No specializations yet</p>
+    <p class="text-muted mb-0">Ask your practice admin to add doctor profiles with specializations.</p>
+  </div>
+{% endif %}
+{% endblock %}

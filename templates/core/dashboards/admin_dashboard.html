@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Practice admin – Jalusi Med{% endblock %}
+
+{% block content %}
+<div class="dashboard-hero">
+  <h1 class="page-title">Practice admin</h1>
+  <p class="text-muted">User management and practice settings.</p>
+</div>
+
+<div class="dashboard-cards">
+  <a href="{% url 'core:admin_users' %}" class="card card-link">
+    <div class="card-body">
+      <span class="card-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-user"/></svg></span>
+      <span class="card-stat">Users</span>
+      <span class="card-label">Staff accounts & roles</span>
+    </div>
+  </a>
+  <a href="{% url 'core:admin_settings' %}" class="card card-link">
+    <div class="card-body">
+      <span class="card-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-settings"/></svg></span>
+      <span class="card-stat">Settings</span>
+      <span class="card-label">Practice & notifications</span>
+    </div>
+  </a>
+</div>
+
+<div class="card mt-2">
+  <div class="card-header">Quick actions</div>
+  <div class="card-body">
+    <div class="action-buttons">
+      <a class="btn btn-primary" href="{% url 'core:admin_users' %}">User management</a>
+      <a class="btn btn-outline" href="{% url 'core:admin_settings' %}">Practice settings</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

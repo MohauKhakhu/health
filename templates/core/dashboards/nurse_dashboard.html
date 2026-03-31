@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Nurse – Jalusi Med{% endblock %}
+
+{% block content %}
+<div class="dashboard-hero">
+  <h1 class="page-title">Nurse</h1>
+  <p class="text-muted">Patient care and observations.</p>
+</div>
+
+<div class="dashboard-cards">
+  <a href="{% url 'core:nurse_patients' %}" class="card card-link">
+    <div class="card-body">
+      <span class="card-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-users"/></svg></span>
+      <span class="card-stat">Patients</span>
+      <span class="card-label">View list</span>
+    </div>
+  </a>
+  <a href="{% url 'core:nurse_patients' %}" class="card card-link">
+    <div class="card-body">
+      <span class="card-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-heart"/></svg></span>
+      <span class="card-stat">Vitals</span>
+      <span class="card-label">Capture & record</span>
+    </div>
+  </a>
+  <a href="{% url 'core:nurse_patients' %}" class="card card-link">
+    <div class="card-body">
+      <span class="card-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-clipboard"/></svg></span>
+      <span class="card-stat">Notes</span>
+      <span class="card-label">Nursing notes</span>
+    </div>
+  </a>
+</div>
+
+<div class="card mt-2">
+  <div class="card-header">Quick actions</div>
+  <div class="card-body">
+    <div class="action-buttons">
+      <a class="btn btn-primary" href="{% url 'core:nurse_patients' %}">Patient list</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

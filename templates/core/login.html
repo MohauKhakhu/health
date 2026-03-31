@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Sign in – Jalusi Med{% endblock %}
+{% block body_class %}page-auth auth-screen{% endblock %}
+
+{% block nav %}{% endblock %}
+{% block hero_background %}
+<div class="auth-video-wrap" aria-hidden="true">
+  {% if home_settings and home_settings.login_background_video %}
+    <video class="auth-bg-video" autoplay muted loop playsinline preload="metadata" poster="{% static 'img/logo.png' %}">
+      <source src="{{ home_settings.login_background_video.url }}" type="video/mp4">
+    </video>
+  {% elif home_settings and home_settings.login_background_image %}
+    <div class="auth-bg-photo" style="background-image: url('{{ home_settings.login_background_image.url }}');"></div>
+  {% endif %}
+  <div class="auth-video-overlay"></div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="auth-outer">
+  <section class="auth-shell" aria-label="Sign in">
+    <div class="auth-brand">
+      <div class="auth-brand-content">
+        <div class="auth-logo-wrap">
+          <img src="{% static 'img/logo.png' %}" alt="Jalusi Med" class="auth-logo">
+        </div>
+        <p class="auth-kicker">Precision care access</p>
+        <h1>Securely access your care workspace</h1>
+        <p>Appointments, records, and treatment updates in one protected platform.</p>
+        <ul class="brand-points">
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#icon-check"/></svg> Role-based dashboards</li>
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#icon-check"/></svg> Encrypted sessions</li>
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#icon-check"/></svg> Trusted by modern practices</li>
+        </ul>
+      </div>
+      <p class="auth-brand-foot">Protected by secure HTTPS and access auditing.</p>
+    </div>
+    <div class="auth-form-pane">
+      <div class="auth-card card">
+        <div class="auth-header">
+          <h2>Welcome back</h2>
+          <p>Sign in to continue to your secure Jalusi Med workspace.</p>
+        </div>
+
+        <div class="social-grid" role="group" aria-label="Single sign-on options">
+          <button type="button" class="social-btn" data-sso="google" title="Continue with Google">Google</button>
+          <button type="button" class="social-btn" data-sso="microsoft" title="Continue with Microsoft">Microsoft</button>
+        </div>
+        <div class="auth-divider">Or continue with your email</div>
+
+        <form method="post" action="{% url 'core:login' %}" novalidate>
+          {% csrf_token %}
+          <div class="form-group">
+            <label for="id_username">Email address</label>
+            <input type="text" name="username" id="id_username" class="form-control"
+                   placeholder="you@practice.co.za" required autofocus autocomplete="email"
+                   value="{{ form.username.value|default:'' }}">
+            {% if form.username.errors %}
+              <ul class="errorlist">{% for e in form.username.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            {% endif %}
+          </div>
+          <div class="form-group">
+            <label for="id_password">Password</label>
+            <div class="input-wrap">
+              <input type="password" name="password" id="id_password" class="form-control"
+                     placeholder="••••••••" required autocomplete="current-password">
+              <button type="button" class="toggle-pass" data-target="id_password" aria-label="Show password">Show</button>
+            </div>
+            <p class="caps-hint" id="caps_id_password" aria-live="polite"></p>
+            {% if form.password.errors %}
+              <ul class="errorlist">{% for e in form.password.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            {% endif %}
+          </div>
+
+          {% if form.non_field_errors %}
+            <div class="non-field-errors">
+              <ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+              <p class="text-muted small mt-1">Please check your email and password, or use Forgot password to reset.</p>
+            </div>
+          {% endif %}
+
+          <input type="hidden" name="next" value="{{ next }}">
+          <div class="auth-actions">
+            <label class="remember-check" for="remember_me">
+              <input type="checkbox" id="remember_me" name="remember_me">
+              Remember me
+            </label>
+            <a href="{% url 'core:password_reset' %}">Forgot password?</a>
+          </div>
+          <button type="submit" class="btn btn-primary">
+            <span class="btn-label">Sign in</span>
+            <span class="btn-loader" aria-hidden="true"></span>
+          </button>
+        </form>
+
+        <p class="auth-secure">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#icon-lock"/></svg>
+          Protected with secure access and encrypted sessions.
+        </p>
+
+        <div class="auth-links">
+          New here? <a href="{% url 'core:signup' %}">Create an account</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.querySelectorAll(".toggle-pass").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var target = document.getElementById(btn.dataset.target);
+      if (!target) return;
+      var hidden = target.type === "password";
+      target.type = hidden ? "text" : "password";
+      btn.textContent = hidden ? "Hide" : "Show";
+      btn.setAttribute("aria-label", hidden ? "Hide password" : "Show password");
+    });
+  });
+
+  var authForm = document.querySelector('.auth-card form');
+  var submitBtn = authForm ? authForm.querySelector('button[type="submit"]') : null;
+  if (authForm && submitBtn) {
+    authForm.addEventListener('submit', function() {
+      var label = submitBtn.querySelector('.btn-label');
+      submitBtn.classList.add('is-loading');
+      submitBtn.disabled = true;
+      submitBtn.setAttribute('aria-busy', 'true');
+      if (label) label.textContent = 'Signing in...';
+    });
+  }
+
+  var emailInput = document.getElementById('id_username');
+  if (emailInput) {
+    var validateEmail = function() {
+      var value = emailInput.value.trim();
+      if (!value) {
+        emailInput.classList.remove('is-invalid');
+        return;
+      }
+      emailInput.classList.toggle('is-invalid', value.indexOf('@') === -1);
+    };
+    emailInput.addEventListener('input', validateEmail);
+    emailInput.addEventListener('blur', validateEmail);
+  }
+
+  var watchCaps = function(inputId) {
+    var input = document.getElementById(inputId);
+    var hint = document.getElementById('caps_' + inputId);
+    if (!input || !hint) return;
+    var setHint = function(e) {
+      var on = e.getModifierState && e.getModifierState('CapsLock');
+      hint.textContent = on ? 'Caps Lock is on' : '';
+    };
+    input.addEventListener('keydown', setHint);
+    input.addEventListener('keyup', setHint);
+    input.addEventListener('blur', function() { hint.textContent = ''; });
+  };
+  watchCaps('id_password');
+
+</script>
+{% endblock %}

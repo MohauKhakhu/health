@@ -1,0 +1,38 @@
+{% extends "layouts/premium_patient_shell.html" %}
+{% block title %}Health journey – Jalusi Med{% endblock %}
+{% block patient_topbar_title %}Timeline{% endblock %}
+
+{% block app_main %}
+<div class="care-page">
+  <div class="care-page__intro">
+    <h1 class="care-page__h1">Health journey</h1>
+    <p class="care-page__lead">Medications, visits, vitals, appointments, and billing in one chronological stream — not buried in folders.</p>
+  </div>
+
+  {% if timeline %}
+  <ol class="timeline-vertical" aria-label="Medical history timeline">
+    {% for item in timeline %}
+    <li class="timeline-vertical__item">
+      <span class="timeline-vertical__dot" aria-hidden="true"></span>
+      <div class="timeline-vertical__card glass-card glass-card--flat">
+        <div class="timeline-vertical__meta">
+          <span class="timeline-vertical__kind">{{ item.kind }}</span>
+          <time class="timeline-vertical__time" datetime="{{ item.at|date:'c' }}">{{ item.at|date:"j M Y, H:i" }}</time>
+        </div>
+        {% if item.url %}
+        <p class="timeline-vertical__summary"><a href="{{ item.url }}">{{ item.summary }}</a></p>
+        {% else %}
+        <p class="timeline-vertical__summary">{{ item.summary }}</p>
+        {% endif %}
+        {% if item.detail %}<p class="timeline-vertical__detail">{{ item.detail }}</p>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <div class="glass-card empty-timeline">
+    <p class="mb-0 care-page__muted">No events yet. As you attend visits, receive prescriptions, and get vitals recorded, they will appear here.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

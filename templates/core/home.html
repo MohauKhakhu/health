@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard – Jalusi Med{% endblock %}
+{% block body_class %}premium-app{% endblock %}
+{% block hero_background %}{% endblock %}
+
+{% block nav_links %}
+  {% if not user.is_authenticated %}
+    <a class="nav-link" href="{% url 'core:login' %}">Portal</a>
+  {% endif %}
+{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block content %}
+<div class="premium-layout showcase-admin">
+  <aside class="app-sidebar showcase-sidebar" aria-label="Primary navigation">
+    <a href="{% url 'core:home' %}" class="app-sidebar__brand showcase-brand">
+      <img src="{% static 'img/logo.png' %}" alt="Jalusi Med" width="34" height="34" class="app-sidebar__logo">
+      <span>Jalusi Med</span>
+    </a>
+    <nav class="app-sidebar__nav">
+      <a href="{% url 'core:home' %}" class="app-sidebar__link is-active">
+        <span class="app-sidebar__icon"><svg class="icon"><use href="#icon-chart"/></svg></span>
+        Dashboard
+      </a>
+      {% if user.is_authenticated and role_nav %}
+        {% for label, url_name in role_nav %}
+          <a href="{% url url_name %}" class="app-sidebar__link">
+            <span class="app-sidebar__icon"><svg class="icon"><use href="#icon-play"/></svg></span>
+            {{ label }}
+          </a>
+        {% endfor %}
+      {% else %}
+        <a href="{% url 'core:login' %}" class="app-sidebar__link">
+          <span class="app-sidebar__icon"><svg class="icon"><use href="#icon-calendar"/></svg></span>
+          Appointments
+        </a>
+        <a href="{% url 'core:login' %}" class="app-sidebar__link">
+          <span class="app-sidebar__icon"><svg class="icon"><use href="#icon-users"/></svg></span>
+          Team
+        </a>
+      {% endif %}
+    </nav>
+    <div class="app-sidebar__foot">
+      {% if user.is_authenticated %}
+        <a href="{% url 'core:logout' %}" class="app-sidebar__muted">Logout</a>
+      {% else %}
+        <a href="{% url 'core:login' %}" class="app-sidebar__muted">Login</a>
+        <a href="{% url 'core:signup' %}" class="app-sidebar__muted">Create account</a>
+      {% endif %}
+    </div>
+  </aside>
+
+  <div class="app-shell-main">
+    <header class="app-topbar showcase-topbar">
+      <div>
+        <p class="app-topbar__title">Programme control</p>
+      </div>
+      <div class="app-topbar__actions">
+        {% if user.is_authenticated %}
+          <span class="app-topbar__user">{{ user.get_full_name|default:user.email }}</span>
+        {% else %}
+          <span class="app-topbar__user">Welcome to Jalusi Med</span>
+        {% endif %}
+        <a class="btn btn-outline btn-sm" href="{% if user.is_authenticated %}{% url 'core:logout' %}{% else %}{% url 'core:login' %}{% endif %}">{% if user.is_authenticated %}Logout{% else %}Portal{% endif %}</a>
+      </div>
+    </header>
+
+    <div class="app-main">
+      <section class="showcase-head">
+        <h1>Admin Dashboard</h1>
+        <p>Welcome back. Review activity, team members and patient operations in one place.</p>
+      </section>
+
+      <section class="showcase-pills" aria-label="Key stats">
+        <article class="showcase-pill">
+          <span class="showcase-pill__label">Doctor cards</span>
+          <strong>{{ doctor_cards|length }}</strong>
+        </article>
+        <article class="showcase-pill">
+          <span class="showcase-pill__label">Client cards</span>
+          <strong>{{ client_cards|length }}</strong>
+        </article>
+        <article class="showcase-pill">
+          <span class="showcase-pill__label">Featured patients</span>
+          <strong>{{ featured_patients|length }}</strong>
+        </article>
+        <article class="showcase-pill">
+          <span class="showcase-pill__label">Primary actions</span>
+          <strong>{% if role_nav %}{{ role_nav|length }}{% else %}1{% endif %}</strong>
+        </article>
+      </section>
+
+      <section class="showcase-grid" aria-label="Overview">
+        <article class="showcase-card showcase-card--hero">
+          <div class="showcase-card__kicker">Operations overview</div>
+          <h2>Everything at a glance</h2>
+          <p>Track doctors, clients and patient activity from one clean command center.</p>
+          <div class="showcase-progress" role="presentation">
+            <span style="width: 72%;"></span>
+          </div>
+          <div class="showcase-mini">
+            <span>Doctors {{ doctor_cards|length }}</span>
+            <span>Clients {{ client_cards|length }}</span>
+            <span>Patients {{ featured_patients|length }}</span>
+          </div>
+        </article>
+
+        <article class="showcase-card">
+          <div class="showcase-card__kicker">Quick actions</div>
+          <h3>Open your tools</h3>
+          <div class="action-buttons">
+            {% if user.is_authenticated and role_nav %}
+              {% for label, url_name in role_nav %}
+                <a class="btn btn-primary btn-sm" href="{% url url_name %}">{{ label }}</a>
+              {% endfor %}
+            {% else %}
+              <a class="btn btn-primary btn-sm" href="{% url 'core:login' %}">Log in</a>
+              <a class="btn btn-outline btn-sm" href="{% url 'core:signup' %}">Sign up</a>
+            {% endif %}
+          </div>
+        </article>
+      </section>
+
+      <section class="showcase-table-wrap card" aria-label="Patient table">
+        <div class="card-header">Patient list</div>
+        <div class="card-body p-0">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Patient ID</th>
+                <th>Status</th>
+                <th>Next Visit</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for patient in featured_patients %}
+                <tr>
+                  <td>{{ patient.full_name }}</td>
+                  <td>{{ patient.patient_id|default:"-" }}</td>
+                  <td>{{ patient.status|default:"-" }}</td>
+                  <td>{% if patient.next_visit %}{{ patient.next_visit }}{% else %}-{% endif %}</td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="4">No featured patients yet.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

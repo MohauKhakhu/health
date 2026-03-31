@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Nursing notes – Jalusi Med{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'core:nurse_dashboard' %}">Nurse dashboard</a>
+    <span class="breadcrumb-sep">/</span>
+    <a href="{% url 'core:nurse_patients' %}">Patients</a>
+    <span class="breadcrumb-sep">/</span>
+    <span>Nursing notes</span>
+  </div>
+  <h1 class="page-title">Nursing notes for {{ patient.full_name }}</h1>
+  <p class="text-muted">Capture shift notes, observations and interventions. Notes are not finalized clinical diagnoses.</p>
+</div>
+
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <div class="card-header">New note</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+          </div>
+          {% endfor %}
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save note</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-header">Previous notes</div>
+      <div class="card-body">
+        {% if notes %}
+          <ul class="list-unstyled">
+            {% for n in notes %}
+            <li class="mb-2">
+              <strong>{{ n.created_at|date:"d M Y H:i" }}</strong>
+              <p class="small mb-0 text-muted">{{ n.author_display }}</p>
+              <p class="mt-1">{{ n.body }}</p>
+            </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+        <div class="empty-state">
+          <p class="empty-state-title">No nursing notes yet</p>
+          <p class="small text-muted mb-0">Create your first note for this encounter to keep the care team updated.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

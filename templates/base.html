@@ -1,0 +1,136 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Jalusi Med – Secure patient records, appointments, and practice management for healthcare providers.">
+  <title>{% block title %}Jalusi Med{% endblock %}</title>
+  <link rel="icon" href="{% static 'img/logo.png' %}" type="image/png">
+  <script>
+    try {
+      var t = localStorage.getItem("jm-theme");
+      if (t === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      var c = localStorage.getItem("jm-contrast");
+      if (c === "high") document.documentElement.setAttribute("data-contrast", "high");
+      var f = localStorage.getItem("jm-font") || "md";
+      document.documentElement.classList.add("font-scale-" + f);
+    } catch (e) {}
+  </script>
+  <!-- Preconnect for Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Base theme styles -->
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=20260323-healthcare-ui">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% comment %}Optional: add <video class="hero-video-bg" autoplay muted loop playsinline><source src="/static/video/hero.mp4" type="video/mp4"></video> and <div class="hero-overlay"></div> for full-page video/image background; set body_class to "has-hero-bg".{% endcomment %}
+  {% block hero_background %}{% endblock %}
+  {% include "components/icon_sprite.html" %}
+  
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  
+  <div class="app-shell">
+    {% block nav %}
+    <header class="site-header">
+      <div class="header-top">
+        <div class="header-top-inner">
+          <span class="brand-tagline">Jalusi Med – Healthcare &amp; Practice Management</span>
+          <span class="platform-badge">Jalusi Med Platform</span>
+        </div>
+      </div>
+      <div class="header-inner">
+        <a href="{% url 'core:home' %}" class="brand">
+          <img src="{% static 'img/logo.png' %}" alt="Jalusi Med" class="brand-logo" width="160" height="48">
+          <span class="brand-text">Jalusi Med</span>
+        </a>
+        
+        <button class="nav-toggle" aria-label="Menu" aria-expanded="false" onclick="this.classList.toggle('open'); document.querySelector('.nav-main').classList.toggle('open')">☰</button>
+        
+        <nav class="nav-main" aria-label="Main navigation">
+          {% if user.is_authenticated and role_nav %}
+            {% for label, url_name in role_nav %}
+              <a class="nav-link" href="{% url url_name %}">{{ label }}</a>
+            {% endfor %}
+          {% endif %}
+          {% block nav_links %}{% endblock %}
+          
+          <div class="nav-actions">
+            {% if user.is_authenticated %}
+              <span class="nav-user">{{ user.get_full_name|default:user.email }}</span>
+              <a class="btn btn-ghost btn-sm" href="{% url 'core:logout' %}">Sign out</a>
+            {% else %}
+              <a class="btn btn-primary btn-sm" href="{% url 'core:login' %}">Log In</a>
+            {% endif %}
+          </div>
+        </nav>
+      </div>
+    </header>
+    {% endblock %}
+
+    <main id="main-content" class="main-content" role="main">
+      {% if messages %}
+        <ul class="messages">
+          {% for message in messages %}
+            <li class="message message-{{ message.tags }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <strong>Jalusi Med</strong>
+          <p class="footer-tagline">Empowering healthcare teams with secure patient records, appointments, and practice management.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">About</a></li>
+            <li><a href="#">Contact</a></li>
+            <li><a href="#">Support</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Compliance</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Access</h4>
+          <ul>
+            <li><a href="{% url 'core:login' %}">Portal Login</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© {% now "Y" %} Jalusi Med. All rights reserved. Powered by Jalusi Med Platform.</span>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="#">Privacy</a>
+          <a href="#">Help</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+  <script src="{% static 'js/htmx.min.js' %}"></script>
+  <script src="{% static 'js/sidebar_toggle.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+  
+  <!-- Simple inline script to sync ARIA attribute on mobile menu toggle -->
+  <script>
+    document.querySelector('.nav-toggle')?.addEventListener('click', function(e) {
+      const expanded = this.getAttribute('aria-expanded') === 'true' ? 'false' : 'true';
+      this.setAttribute('aria-expanded', expanded);
+    });
+  </script>
+</body>
+</html>

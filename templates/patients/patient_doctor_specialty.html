@@ -1,0 +1,49 @@
+{% extends "layouts/premium_patient_shell.html" %}
+{% block title %}{{ specialty|default:"Doctors" }} – Jalusi Med{% endblock %}
+{% block patient_topbar_title %}{{ specialty|default:"Doctors" }}{% endblock %}
+
+{% block app_main %}
+<div class="page-header">
+  <p class="text-muted mb-2"><a class="jm-muted-link" href="{% url 'patient:doctor_browse' %}">← All specializations</a></p>
+  {% if specialty %}
+    <h1 class="page-title">{{ specialty }}</h1>
+    <p class="text-muted">Doctors at your practice for this specialization.</p>
+  {% else %}
+    <h1 class="page-title">Specialization not found</h1>
+    <p class="text-muted">That specialization doesn’t exist for your practice yet.</p>
+  {% endif %}
+</div>
+
+{% if specialty %}
+  {% if doctors %}
+    <div class="jm-grid jm-grid--doctors">
+      {% for d in doctors %}
+        <div class="glass-card jm-doctor-card">
+          <div class="jm-doctor-card__media">
+            {% if d.image %}
+              <img src="{{ d.image.url }}" alt="">
+            {% else %}
+              <div class="jm-avatar" aria-hidden="true">
+                {{ d.user.first_name|default:d.user.email|slice:":1"|upper }}
+              </div>
+            {% endif %}
+          </div>
+          <div class="jm-doctor-card__body">
+            <h2 class="jm-doctor-card__name">{{ d.user.get_full_name|default:d.user.email }}</h2>
+            <p class="jm-doctor-card__spec">{{ specialty }}</p>
+            <p class="text-muted small mb-0">When booking, choose your preferred doctor so reception can route the request.</p>
+            <div class="action-buttons mt-2">
+              <a class="btn btn-primary btn-sm" href="{% url 'patient:appointment_book' %}">Book appointment</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="glass-card empty-state" style="padding: 1.75rem;">
+      <p class="empty-state-title">No doctors listed</p>
+      <p class="text-muted mb-0">Your practice hasn’t added doctors for this specialization yet.</p>
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

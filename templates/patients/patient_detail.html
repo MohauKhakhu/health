@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.full_name }} – Jalusi Med{% endblock %}
+
+{% block nav_links %}
+  <a class="nav-link" href="{% url 'patients:patient_list' %}">Patients</a>
+  {% if can_edit %}
+  <a class="btn btn-outline btn-sm" href="{% url 'patients:patient_edit' patient.pk %}">Edit</a>
+  <a class="btn btn-primary btn-sm" href="{% url 'patients:patient_document_upload' patient.pk %}">Upload document</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="{% url 'patients:patient_list' %}">Patients</a>
+  <span class="breadcrumb-sep">/</span>
+  <span>{{ patient.full_name }}</span>
+</nav>
+<div class="page-header">
+  <h1 class="page-title">{{ patient.full_name }}</h1>
+  <p class="text-muted">Patient record · {{ patient.practice.name }}</p>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">Demographics</div>
+    <div class="card-body">
+      <dl class="dl-inline">
+        <dt>ID number</dt><dd>{{ patient.id_number|default:"—" }}</dd>
+        <dt>Date of birth</dt><dd>{{ patient.date_of_birth|date:"d M Y"|default:"—" }}</dd>
+        <dt>Gender</dt><dd>{{ patient.get_gender_display|default:"—" }}</dd>
+        <dt>Phone</dt><dd>{{ patient.phone|default:"—" }}</dd>
+        <dt>Email</dt><dd>{{ patient.email|default:"—" }}</dd>
+        <dt>Address</dt><dd>{{ patient.address|default:"—" }}</dd>
+        <dt>Medical aid</dt><dd>{{ patient.medical_aid_name|default:"—" }} {{ patient.medical_aid_number|default:"" }}</dd>
+        <dt>Emergency contact</dt><dd>{{ patient.emergency_contact_name|default:"—" }} {{ patient.emergency_contact_phone|default:"" }}</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Documents</div>
+    <div class="card-body">
+      {% if documents %}
+      <ul class="list-unstyled mb-0 p-0">
+        {% for doc in documents %}
+        <li class="doc-item">
+          <span class="doc-item-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-document"/></svg></span>
+          <span>
+            <span class="text-muted">{{ doc.get_document_type_display }}</span>
+            {{ doc.name|default:doc.file.name }} · {{ doc.uploaded_at|date:"d M Y" }}
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty-state" style="padding: 1.5rem;">
+        <div class="empty-state-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-folder"/></svg></div>
+        <p class="empty-state-title">No documents yet</p>
+        <p class="small mb-0">Upload a document to attach it to this patient.</p>
+        {% if can_edit %}<a class="btn btn-outline btn-sm mt-1" href="{% url 'patients:patient_document_upload' patient.pk %}">Upload document</a>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if can_see_allergies_alerts %}
+<div class="card mt-2">
+  <div class="card-header">Allergies & alerts</div>
+  <div class="card-body">
+    {% if allergies or alerts %}
+    {% if allergies %}
+    <p class="small mb-1"><strong>Allergies:</strong></p>
+    <ul class="list-unstyled mb-2">
+      {% for a in allergies %}
+      <li>{{ a.substance }}{% if a.reaction %} – {{ a.reaction }}{% endif %}{% if a.severity %} ({{ a.severity }}){% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if alerts %}
+    <p class="small mb-1"><strong>Alerts:</strong></p>
+    <ul class="list-unstyled mb-0">
+      {% for a in alerts %}
+      <li>{{ a.description }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% else %}
+    <p class="text-muted small mb-0">None recorded.</p>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% if can_see_vitals and vitals %}
+<div class="card mt-2">
+  <div class="card-header">Vitals (recent)</div>
+  <div class="card-body p-0">
+    <table class="data-table" role="grid">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>BP</th>
+          <th>Weight</th>
+          <th>Temp</th>
+          <th>Pulse</th>
+          <th>SpO2</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in vitals %}
+        <tr>
+          <td>{{ v.recorded_at|date:"d M H:i" }}</td>
+          <td>{% if v.systolic and v.diastolic %}{{ v.systolic }}/{{ v.diastolic }}{% else %}—{% endif %}</td>
+          <td>{{ v.weight_kg|default:"—" }}</td>
+          <td>{{ v.temperature_c|default:"—" }}</td>
+          <td>{{ v.pulse|default:"—" }}</td>
+          <td>{{ v.spo2|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% if can_see_nursing_notes and nursing_notes %}
+<div class="card mt-2">
+  <div class="card-header">Nursing notes</div>
+  <div class="card-body">
+    <ul class="list-unstyled mb-0">
+      {% for n in nursing_notes %}
+      <li class="mb-2"><span class="text-muted small">{{ n.recorded_at|date:"d M Y H:i" }}{% if n.author %} · {{ n.author.get_full_name|default:n.author.email }}{% endif %}</span><br>{{ n.note }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %}
+
+{% if can_see_encounters and encounters %}
+<div class="card mt-2">
+  <div class="card-header">Encounters (medical records)</div>
+  <div class="card-body p-0">
+    <table class="data-table" role="grid">
+      <thead>
+        <tr><th>Date</th><th>Chief complaint</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for e in encounters %}
+        <tr>
+          <td>{{ e.encounter_date|date:"d M Y" }}</td>
+          <td>{{ e.chief_complaint|default:"—" }}</td>
+          <td>{{ e.get_status_display }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% if can_see_prescriptions and prescriptions %}
+<div class="card mt-2">
+  <div class="card-header">Prescriptions</div>
+  <div class="card-body">
+    <ul class="list-unstyled mb-0">
+      {% for p in prescriptions %}
+      <li class="mb-1"><strong>{{ p.medication }}</strong> {{ p.dosage }} · {{ p.prescribed_at|date:"d M Y" }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

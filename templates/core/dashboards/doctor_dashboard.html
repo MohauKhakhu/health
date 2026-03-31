@@ -1,0 +1,290 @@
+{% extends "layouts/premium_doctor_shell.html" %}
+{% load static %}
+
+{% block title %}Doctor dashboard – Jalusi Med{% endblock %}
+{% block doctor_topbar_title %}Clinical operations{% endblock %}
+
+{% block app_main %}
+<div class="doctor-dash">
+  <section class="doctor-dash__hero glass-card glass-card--flat doctor-board__hero">
+    <div class="doctor-dash__hero-inner">
+      <div>
+        <h1 class="doctor-dash__h1">Clinical operations</h1>
+        <p class="doctor-dash__sub">{% if practice %}{{ practice.name }}{% else %}Doctor portal{% endif %} · Daily operational view</p>
+      </div>
+      <details class="doctor-dash__profile-menu">
+        <summary class="doctor-dash__profile">
+          {% if doctor_profile.image %}
+            <img src="{{ doctor_profile.image.url }}" alt="" class="doctor-dash__avatar">
+          {% else %}
+            <div class="doctor-dash__avatar doctor-dash__avatar--ph" aria-hidden="true"><svg class="icon"><use href="#icon-user"/></svg></div>
+          {% endif %}
+          <div>
+            <p class="doctor-dash__name">Dr. {{ user.get_full_name|default:user.email }}</p>
+            <p class="doctor-dash__spec">{% if doctor_profile.specialization %}{{ doctor_profile.specialization }}{% else %}Update specialization in profile{% endif %}</p>
+          </div>
+        </summary>
+        <div class="doctor-dash__profile-panel">
+          <a href="{% url 'core:doctor_profile' %}">Account</a>
+          <a href="{% url 'core:doctor_profile' %}">Settings</a>
+          <a href="{% url 'core:logout' %}">Sign out</a>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="doctor-quick-actions" aria-label="Quick actions">
+    <a class="btn btn-primary btn-sm" href="{% url 'core:doctor_patients' %}">New prescription</a>
+    <a class="btn btn-outline btn-sm" href="{% url 'core:doctor_telehealth' %}">Start telehealth</a>
+    <a class="btn btn-outline btn-sm" href="{% url 'core:doctor_patients' %}">View lab results</a>
+  </section>
+
+  <section class="doctor-board__kpis" aria-label="Daily summary">
+    <article class="doctor-board__kpi">
+      <span>Booked today</span>
+      <strong>{{ today_appointments|length }}</strong>
+    </article>
+    <article class="doctor-board__kpi">
+      <span>Active follow-ups</span>
+      <strong>{{ active_followups_count }}</strong>
+    </article>
+    <article class="doctor-board__kpi">
+      <span>Draft encounters</span>
+      <strong class="{% if draft_encounters_count > 0 %}doctor-board__num--urgent{% endif %}">{{ draft_encounters_count }}</strong>
+    </article>
+    <article class="doctor-board__kpi">
+      <span>Completed today</span>
+      <strong>{{ today_completed_count }}</strong>
+    </article>
+  </section>
+
+  <section class="doctor-board__grid">
+    <article class="glass-card glass-card--flat doctor-board__widget">
+      <div class="doctor-board__widget-head">
+        <h2 class="care-page__h2 mb-0">Active clinical queue</h2>
+      </div>
+      <div class="doctor-board__table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Slot</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in today_appointments %}
+            <tr>
+              <td>{{ row.appointment.patient.full_name }}</td>
+              <td>{{ row.appointment.appointment_at|time:"H:i" }}</td>
+              <td><span class="checkin-pill checkin-pill--{{ row.checkin_label|slugify }}">{{ row.checkin_label }}</span></td>
+              <td><a href="{% url 'core:doctor_patient_file' row.appointment.patient_id %}" class="btn btn-outline btn-sm">Open file</a></td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="4">
+                <div class="doctor-board__empty">
+                  <strong>All caught up!</strong>
+                  <span>No open requests for clinicians right now.</span>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="glass-card glass-card--flat doctor-board__widget">
+      <div class="doctor-board__widget-head">
+        <h2 class="care-page__h2 mb-0">Consultation mode mix</h2>
+      </div>
+      <div class="doctor-board__donut-wrap">
+        <div
+          class="doctor-board__donut"
+          style="--mode-telehealth: {{ mode_telehealth_pct }}%; --mode-inperson: {{ mode_in_person_pct }}%;"
+          aria-hidden="true"
+        ></div>
+        <ul class="doctor-board__legend">
+          {% for mode in mode_breakdown %}
+            <li{% if mode.label == "Unspecified" and mode.count > 0 %} class="doctor-board__legend-item--attention"{% endif %}>
+              <span class="doctor-board__dot {{ mode.css }}"></span>{{ mode.label }} · {{ mode.count }} ({{ mode.pct }}%)
+            </li>
+          {% empty %}
+            <li><span class="doctor-board__dot doctor-board__dot--3"></span>No booked slots today</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <section class="doctor-board__grid doctor-board__grid--secondary">
+    <article class="glass-card glass-card--flat doctor-board__widget">
+      <div class="doctor-board__widget-head">
+        <h2 class="care-page__h2 mb-0">7-day appointment trend</h2>
+      </div>
+      <div class="doctor-board__trend" aria-label="Appointments over the last seven days">
+        {% for point in week_points %}
+          <div class="doctor-board__trend-col">
+            <span class="doctor-board__trend-bar" style="height: {{ point.height }}%;" title="{{ point.count }} appointment(s)"></span>
+            <span class="doctor-board__trend-day">{{ point.label }}</span>
+          </div>
+        {% empty %}
+          <p class="care-page__muted mb-0">No weekly activity to chart yet.</p>
+        {% endfor %}
+      </div>
+    </article>
+
+    <article class="glass-card glass-card--flat doctor-board__widget">
+      <div class="doctor-board__widget-head">
+        <h2 class="care-page__h2 mb-0">Care quality snapshot</h2>
+      </div>
+      <div class="doctor-board__quality-list" aria-label="Daily completion and risk indicators">
+        <div class="doctor-board__quality-item">
+          <span>Completed</span>
+          <strong>{{ today_completed_count }}</strong>
+        </div>
+        <div class="doctor-board__quality-item doctor-board__quality-item--warn">
+          <span>Cancelled</span>
+          <strong>{{ today_cancelled_count }}</strong>
+        </div>
+        <div class="doctor-board__quality-item doctor-board__quality-item--warn">
+          <span>No-show</span>
+          <strong>{{ today_no_show_count }}</strong>
+        </div>
+        <div class="doctor-board__quality-item">
+          <span>Team online</span>
+          <strong>{{ doctor_care_team|length }}</strong>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="glass-card glass-card--flat doctor-board__widget doctor-board__widget--nextup" aria-labelledby="next-up-heading">
+    <div class="doctor-board__widget-head">
+      <h2 id="next-up-heading" class="care-page__h2 mb-0">Next up</h2>
+    </div>
+    {% if next_up %}
+      <ul class="doctor-nextup-list">
+        {% for appt in next_up %}
+          <li>
+            <time datetime="{{ appt.appointment_at|date:'c' }}">{{ appt.appointment_at|date:"d M H:i" }}</time>
+            <a href="{% url 'core:doctor_patient_file' appt.patient_id %}">{{ appt.patient.full_name }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="care-page__muted mb-0">No upcoming booked appointments.</p>
+    {% endif %}
+  </section>
+
+  <section class="agenda-section" aria-labelledby="agenda-heading">
+    <div class="agenda-section__head">
+      <h2 id="agenda-heading" class="care-page__h2">Appointment thread</h2>
+      <span class="agenda-badge">{{ today_appointments|length }} slot{{ today_appointments|length|pluralize }}</span>
+    </div>
+    {% if today_appointments %}
+    <ul class="agenda-list">
+      {% for row in today_appointments %}
+      <li class="agenda-list__item glass-card glass-card--flat">
+        <time class="agenda-list__time" datetime="{{ row.appointment.appointment_at|date:'c' }}">{{ row.appointment.appointment_at|time:"H:i" }}</time>
+        <div class="agenda-list__body">
+          <a href="{% url 'patients:patient_detail' row.appointment.patient_id %}" class="agenda-list__name">{{ row.appointment.patient.full_name }}</a>
+          <p class="agenda-list__notes">{{ row.appointment.notes|default:"General visit" }}</p>
+        </div>
+        <span class="checkin-pill checkin-pill--{{ row.checkin_label|slugify }}">{{ row.checkin_label }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="care-page__muted">No booked appointments for today in your practice calendar.</p>
+    {% endif %}
+  </section>
+
+  <h2 class="care-page__h2 mt-2">Clinical access</h2>
+  <p class="care-page__muted mb-1">Full access to assigned patients — records, prescriptions, labs, treatment plans.</p>
+  <div class="doctor-feature-grid">
+    <a href="{% url 'core:doctor_patients' %}" class="doctor-feature-card">
+      <span class="doctor-feature-card__icon"><svg class="icon"><use href="#icon-users"/></svg></span>
+      <span class="doctor-feature-card__title">Patients</span>
+      <span class="doctor-feature-card__desc">Patient list &amp; profiles</span>
+    </a>
+    <a href="{% url 'core:doctor_telehealth' %}" class="doctor-feature-card">
+      <span class="doctor-feature-card__icon"><svg class="icon"><use href="#icon-play"/></svg></span>
+      <span class="doctor-feature-card__title">Telehealth</span>
+      <span class="doctor-feature-card__desc">Video + notes</span>
+    </a>
+    <a href="{% url 'core:doctor_patients' %}" class="doctor-feature-card">
+      <span class="doctor-feature-card__icon"><svg class="icon"><use href="#icon-pill"/></svg></span>
+      <span class="doctor-feature-card__title">Prescriptions</span>
+      <span class="doctor-feature-card__desc">From patient file</span>
+    </a>
+    <a href="{% url 'core:doctor_patients' %}" class="doctor-feature-card">
+      <span class="doctor-feature-card__icon"><svg class="icon"><use href="#icon-beaker"/></svg></span>
+      <span class="doctor-feature-card__title">Labs</span>
+      <span class="doctor-feature-card__desc">Orders &amp; results</span>
+    </a>
+  </div>
+
+  <p class="doctor-dash__note small care-page__muted mt-2"><strong>Access:</strong> Role-based clinical permissions apply. Doctors can manage notes, treatment plans, prescriptions, and investigations from patient files.</p>
+
+  {% if show_role_toggle %}
+  <section class="role-morph glass-card mt-2" aria-labelledby="role-morph-heading" data-role-morph>
+    <div class="role-morph__head">
+      <div>
+        <h2 id="role-morph-heading" class="care-page__h2">Perspective mode</h2>
+        <p class="care-page__muted mb-0">Toggle between clinical and patient-friendly context while staying on the same appointment thread.</p>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" data-role-toggle aria-pressed="false">
+        Switch to patient view
+      </button>
+    </div>
+
+    <div class="role-morph__stage">
+      <article class="role-panel role-panel--doctor is-active" data-role-panel="doctor">
+        <h3>Doctor workspace</h3>
+        {% if today_appointments %}
+          <p class="mb-1"><strong>Current thread:</strong> {{ today_appointments.0.appointment.patient.full_name }} at {{ today_appointments.0.appointment.appointment_at|time:"H:i" }}</p>
+          <p class="care-page__muted mb-0">{{ today_appointments.0.appointment.notes|default:"General consultation review" }}</p>
+        {% else %}
+          <p class="care-page__muted mb-0">No live thread selected. Your next booked case will appear here.</p>
+        {% endif %}
+      </article>
+
+      <article class="role-panel role-panel--patient" data-role-panel="patient">
+        <h3>Patient-friendly view</h3>
+        {% if dual_role_patient %}
+          <p class="mb-1"><strong>Your care thread:</strong> {{ dual_role_patient.full_name }}</p>
+        {% elif today_appointments %}
+          <p class="mb-1"><strong>Your care thread:</strong> {{ today_appointments.0.appointment.patient.full_name }}</p>
+        {% endif %}
+        <p class="care-page__muted mb-0">Your next step is clear: confirm prep notes, bring your medication list, and check in 10 minutes before the slot.</p>
+      </article>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="timeline-onboard glass-card mt-2" aria-labelledby="timeline-onboard-heading">
+    <h2 id="timeline-onboard-heading" class="care-page__h2">Care onboarding</h2>
+    <p class="care-page__muted">Set your specialty and connect to your care-team network for coordinated handovers.</p>
+    <div class="timeline-onboard__row">
+      <label class="form-group mb-0">
+        <span>Specialty</span>
+        <input class="form-control" type="text" value="{{ doctor_profile.specialization|default:'General Practice' }}" data-specialty-input>
+      </label>
+      <button type="button" class="btn btn-outline btn-sm" data-care-team-connect>Connect care team</button>
+      <span class="timeline-onboard__status" data-care-team-status>Not connected</span>
+    </div>
+    <ul class="timeline-onboard__team" data-care-team-list>
+      {% for member in doctor_care_team %}
+      <li>{{ member }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/interactive_care.js' %}"></script>
+{% endblock %}

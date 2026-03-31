@@ -1,0 +1,135 @@
+{% extends "layouts/premium_patient_shell.html" %}
+{% load static %}
+{% block title %}Smart dashboard – Jalusi Med{% endblock %}
+{% block patient_topbar_title %}{% endblock %}
+
+{% block app_main %}
+<div class="smart-dash">
+  <div class="smart-dash__header">
+    <h1 class="smart-dash__h1">Welcome back{% if user.first_name %}, {{ user.first_name }}{% endif %}</h1>
+    <p class="smart-dash__sub">Personalised overview — next steps, vitals snapshot, and quick care tools.</p>
+  </div>
+
+  <div class="smart-dash__grid">
+    <section class="glass-card smart-dash__next" aria-labelledby="next-apt-heading">
+      <h2 id="next-apt-heading" class="smart-dash__h2">Next appointment</h2>
+      {% if next_appointment %}
+        <p class="smart-dash__time">{{ next_appointment.appointment_at|date:"l, j F Y" }} · {{ next_appointment.appointment_at|time:"H:i" }}</p>
+        <ul class="smart-dash__meta-list">
+          <li><strong>Practice:</strong> {{ next_appointment.doctor.specialty|default:"General practice" }}</li>
+          <li><strong>Doctor:</strong> {{ next_appointment.doctor.user.get_full_name|default:"Assigned clinician" }}</li>
+          {% if next_appointment.notes %}<li><strong>Notes:</strong> {{ next_appointment.notes }}</li>{% endif %}
+        </ul>
+        <div class="smart-dash__row">
+          <a class="btn btn-primary btn-sm" href="{% url 'patient:appointments' %}">View schedule</a>
+          <a class="btn btn-outline btn-sm smart-dash__secondary-action" href="{% url 'patient:symptom_checker' %}">Pre-visit symptom check</a>
+        </div>
+      {% elif patient %}
+        <p class="smart-dash__muted">No upcoming visits booked.</p>
+        <a class="btn btn-primary btn-sm" href="{% url 'patient:appointment_book' %}">Book appointment</a>
+      {% else %}
+        <p class="smart-dash__muted">Link your patient record to see appointments.</p>
+      {% endif %}
+    </section>
+
+    <section class="glass-card smart-dash__glance" aria-labelledby="glance-heading">
+      <h2 id="glance-heading" class="smart-dash__h2">Health at a glance</h2>
+      {% if recent_vitals %}
+        <ul class="vitals-list">
+          {% for v in recent_vitals %}
+          <li>
+            <span class="vitals-list__date">{{ v.recorded_at|date:"j M Y" }}</span>
+            <span class="vitals-list__vals">
+              {% if v.systolic and v.diastolic %}BP {{ v.systolic }}/{{ v.diastolic }}{% endif %}
+              {% if v.pulse %} · Pulse {{ v.pulse }}{% endif %}
+              {% if v.spo2 %} · SpO₂ {{ v.spo2 }}%{% endif %}
+              {% if v.temperature_c %} · {{ v.temperature_c }}°C{% endif %}
+            </span>
+          </li>
+          {% endfor %}
+        </ul>
+        <a class="smart-dash__link" href="{% url 'patient:health_journey' %}">Open full timeline →</a>
+      {% else %}
+        <p class="smart-dash__muted">No recent vitals on file. Your care team will record these at visits.</p>
+        <div class="smart-dash__row">
+          <a class="btn btn-outline btn-sm" href="{% url 'patient:health_journey' %}">+ Add vitals</a>
+          <a class="smart-dash__link" href="{% url 'patient:health_journey' %}">Health journey timeline →</a>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <section class="smart-dash__tools" aria-label="Care tools">
+    <h2 class="smart-dash__h2">Care tools</h2>
+    <div class="tool-chips tool-chips--cards">
+      <a class="tool-chip" href="{% url 'patient:symptom_checker' %}"><svg class="icon" aria-hidden="true"><use href="#icon-beaker"/></svg><span>AI symptom checker</span></a>
+      <a class="tool-chip" href="{% url 'patient:body_map' %}"><svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg><span>Pain body map</span></a>
+      <a class="tool-chip" href="{% url 'patient:health_journey' %}"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg><span>Health timeline</span></a>
+      <a class="tool-chip" href="{% url 'patient:payments' %}"><svg class="icon" aria-hidden="true"><use href="#icon-money"/></svg><span>Pay bills</span></a>
+    </div>
+  </section>
+
+  <div class="smart-dash__stats">
+    <a href="{% url 'patient:appointments' %}" class="stat-pill">
+      <span class="stat-pill__num">{{ upcoming_count|default:0 }}</span>
+      <span class="stat-pill__lbl">Upcoming visits</span>
+    </a>
+    <a href="{% url 'patient:documents' %}" class="stat-pill">
+      <span class="stat-pill__num">{{ documents_count|default:0 }}</span>
+      <span class="stat-pill__lbl">Documents</span>
+    </a>
+    <a href="{% url 'patient:my_records' %}" class="stat-pill">
+      <span class="stat-pill__num">{{ prescription_count|default:0 }}</span>
+      <span class="stat-pill__lbl">Prescriptions</span>
+    </a>
+    <a href="{% url 'patient:payments' %}" class="stat-pill">
+      <span class="stat-pill__num">{{ unpaid_count|default:0 }}</span>
+      <span class="stat-pill__lbl">Open invoices <span class="status-badge status-badge--alert">Overdue</span></span>
+    </a>
+  </div>
+
+  <section class="timeline-onboard glass-card mt-2" aria-labelledby="timeline-onboard-patient-heading">
+    <h2 id="timeline-onboard-patient-heading" class="smart-dash__h2">Health timeline starter</h2>
+    <p class="smart-dash__muted">Drag from your birth year to today and pin key health events. We will count each event you add.</p>
+    <div class="timeline-slider-wrap">
+      <label for="timeline-year-slider" class="small">Year marker</label>
+      <div class="timeline-slider__readout timeline-slider__readout--floating">
+        <strong data-timeline-current-year>{{ timeline_start_year }}</strong>
+        <span class="text-muted">selected year</span>
+      </div>
+      <input
+        id="timeline-year-slider"
+        class="timeline-slider"
+        type="range"
+        min="{{ timeline_start_year }}"
+        max="{{ timeline_current_year }}"
+        value="{{ timeline_start_year }}"
+        data-timeline-year
+      >
+      <div class="timeline-year-inline">
+        <label for="timeline-year-input" class="small">Type year</label>
+        <input
+          id="timeline-year-input"
+          type="number"
+          class="form-control timeline-year-input"
+          min="{{ timeline_start_year }}"
+          max="{{ timeline_current_year }}"
+          value="{{ timeline_start_year }}"
+          data-timeline-year-input
+        >
+      </div>
+    </div>
+    <div class="timeline-pin-row">
+      <input class="form-control" type="text" placeholder="Add event (e.g. Knee surgery, Penicillin allergy)" data-timeline-event-input>
+      <button type="button" class="btn btn-primary btn-sm" data-timeline-pin>Pin event</button>
+      <span class="timeline-pin-counter" data-timeline-counter>0</span>
+      <span class="timeline-plusone" aria-hidden="true" data-timeline-plusone>+1</span>
+    </div>
+    <ul class="timeline-pins" data-timeline-list></ul>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/interactive_care.js' %}"></script>
+{% endblock %}

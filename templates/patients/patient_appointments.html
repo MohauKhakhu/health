@@ -1,0 +1,108 @@
+{% extends "layouts/premium_patient_shell.html" %}
+{% block title %}My appointments – Jalusi Med{% endblock %}
+{% block patient_topbar_title %}Appointments{% endblock %}
+
+{% block app_main %}
+<div class="page-header">
+  <h1 class="page-title">My appointments</h1>
+  <p class="text-muted">View upcoming and past appointments. Book a new appointment with the practice.</p>
+</div>
+
+<div class="card mt-2">
+  <div class="card-header">Upcoming appointments</div>
+  <div class="card-body">
+    {% if upcoming_appointments %}
+    <ul class="list-unstyled mb-0">
+      {% for apt in upcoming_appointments %}
+      <li class="doc-item" style="border-bottom: 1px solid var(--color-border); padding: 0.75rem 0;">
+        <span class="doc-item-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-calendar"/></svg></span>
+        <span>
+          <strong><a href="{% url 'patient:appointment_detail' apt.pk %}">{{ apt.appointment_at|date:"l, d F Y" }}</a></strong> at {{ apt.appointment_at|time:"H:i" }}<br>
+          <span class="text-muted small">{{ apt.notes|default:"Appointment" }}</span>
+          <div class="action-buttons mt-1">
+            <a class="btn btn-outline btn-sm" href="{% url 'patient:appointment_reschedule' apt.pk %}">Reschedule</a>
+            {% if apt.pay_invoice_id %}
+            <a class="btn btn-primary btn-sm" href="{% url 'patient:pay_invoice' apt.pay_invoice_id %}">Pay to confirm</a>
+            {% endif %}
+            <form method="post" action="{% url 'patient:appointment_cancel' apt.pk %}" style="display:inline;" onsubmit="return confirm('Cancel this appointment?');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-ghost btn-sm">Cancel</button>
+            </form>
+          </div>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty-state" style="padding: 1.5rem;">
+      <div class="empty-state-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-calendar"/></svg></div>
+      <p class="empty-state-title">No upcoming appointments</p>
+      <p class="small mb-0">Book an appointment below or contact the practice to schedule a visit.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card mt-2">
+  <div class="card-header">Past appointments</div>
+  <div class="card-body">
+    {% if past_appointments %}
+    <ul class="list-unstyled mb-0">
+      {% for apt in past_appointments %}
+      <li class="doc-item" style="border-bottom: 1px solid var(--color-border); padding: 0.75rem 0;">
+        <span class="doc-item-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-calendar"/></svg></span>
+        <span>
+          <strong><a href="{% url 'patient:appointment_detail' apt.pk %}">{{ apt.appointment_at|date:"d M Y" }}</a></strong> — {{ apt.get_status_display }} · {{ apt.notes|default:"Visit" }}
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-muted small mb-0">No past appointments on file.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card mt-2">
+  <div class="card-header">Book an appointment</div>
+  <div class="card-body">
+    <p class="text-muted mb-2">Book a new appointment and choose your preferred practice.</p>
+    <div class="action-buttons">
+      <a class="btn btn-primary" href="{% url 'patient:appointment_book' %}">Book appointment</a>
+      <a class="btn btn-outline" href="{% url 'patient:doctor_browse' %}">Find doctor by specialization</a>
+      <a class="btn btn-outline" href="{% url 'patient:dashboard' %}">Back to dashboard</a>
+    </div>
+    {% if patient and patient.practice %}
+    <p class="text-muted small mt-2 mb-0">Or contact: <strong>{{ patient.practice.name }}</strong>
+      {% if patient.practice.phone %} · {{ patient.practice.phone }}{% endif %}
+      {% if patient.practice.email %} · {{ patient.practice.email }}{% endif %}
+    </p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card mt-2">
+  <div class="card-header">Practices you can book from</div>
+  <div class="card-body">
+    {% if available_practices %}
+    <div class="data-grid">
+      {% for p in available_practices %}
+      <div class="card" style="border-style: dashed;">
+        <div class="card-body">
+          <strong>{{ p.name }}</strong>
+          <p class="small text-muted mb-0">
+            {% if p.address %}{{ p.address }}<br>{% endif %}
+            {% if p.phone %}{{ p.phone }}{% endif %}
+            {% if p.phone and p.email %} · {% endif %}
+            {% if p.email %}{{ p.email }}{% endif %}
+          </p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted mb-0">No practices available.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

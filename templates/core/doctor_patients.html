@@ -1,0 +1,118 @@
+{% extends "layouts/premium_doctor_shell.html" %}
+
+{% block title %}Doctor patients – Jalusi Med{% endblock %}
+
+{% block doctor_topbar_title %}Patient panel{% endblock %}
+
+{% block app_main %}
+<section class="doctor-patients-head glass-card glass-card--flat">
+  <div>
+    <h1 class="doctor-patients-head__title">My Patients</h1>
+    <p class="doctor-patients-head__sub">Clinical workspace for files, follow-ups, and encounter history.</p>
+    <div class="doctor-patients-head__actions">
+      <a href="{% url 'core:doctor_dashboard' %}" class="btn btn-outline btn-sm">Dashboard</a>
+      <a href="{% url 'core:doctor_telehealth' %}" class="btn btn-primary btn-sm">Start telehealth</a>
+    </div>
+  </div>
+  <div class="doctor-patients-head__stats">
+    <article class="doctor-patients-stat">
+      <span>Total patients</span>
+      <strong>{{ patients_total_count }}</strong>
+    </article>
+    <article class="doctor-patients-stat">
+      <span>With upcoming booking</span>
+      <strong>{{ patients_with_next_count }}</strong>
+    </article>
+    <article class="doctor-patients-stat">
+      <span>Recently seen (30d)</span>
+      <strong>{{ patients_seen_recently_count }}</strong>
+    </article>
+  </div>
+</section>
+
+<section class="doctor-patients-panel card">
+  <div class="card-header doctor-patients-panel__header">
+    <span>Patient directory</span>
+    <span class="doctor-patients-panel__badge">{{ patients_total_count }} records</span>
+  </div>
+  <div class="card-body doctor-patients-toolbar">
+    <form method="get" class="jm-page-toolbar w-100">
+      <div class="jm-search">
+        <input
+          class="form-control"
+          type="search"
+          name="q"
+          value="{{ q }}"
+          placeholder="Search by name, ID number, email, or phone"
+          aria-label="Search patients"
+        >
+        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+      </div>
+      <div class="jm-search">
+        <label for="sort" class="small text-muted">Sort by</label>
+        <select id="sort" name="sort" class="form-control" onchange="this.form.submit()">
+          <option value="name" {% if sort == 'name' %}selected{% endif %}>Name</option>
+          <option value="next" {% if sort == 'next' %}selected{% endif %}>Next appointment</option>
+          <option value="last" {% if sort == 'last' %}selected{% endif %}>Last visit</option>
+        </select>
+        {% if q or sort != 'name' %}
+          <a href="{% url 'core:doctor_patients' %}" class="btn btn-outline btn-sm">Reset</a>
+        {% endif %}
+      </div>
+    </form>
+    <div class="doctor-patients-filter-pills" aria-label="Patient queue overview">
+      <span class="doctor-patients-pill">Upcoming: {{ patients_with_next_count }}</span>
+      <span class="doctor-patients-pill">No next booking: {{ patients_without_next_count }}</span>
+      <span class="doctor-patients-pill">Recently seen: {{ patients_seen_recently_count }}</span>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    {% if patients %}
+    <div class="doctor-patients-table-wrap">
+      <table class="data-table doctor-patients-table" role="grid">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Next appointment</th>
+            <th>Last visit</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in patients %}
+          <tr>
+            <td>
+              <div class="doctor-patients-person">
+                <span class="doctor-patients-person__avatar" aria-hidden="true">{{ p.first_name|first|default:"P" }}{{ p.last_name|first|default:"" }}</span>
+                <div>
+                  <strong><a href="{% url 'core:doctor_patient_file' p.id %}" class="doctor-patients-person__link">{{ p.full_name }}</a></strong>
+                  <p class="mb-0 small text-muted">{% if p.id_number %}ID: {{ p.id_number }}{% else %}Patient file ready{% endif %}</p>
+                </div>
+              </div>
+            </td>
+            <td>{{ p.next_appointment_at|date:"d M Y H:i"|default:"—" }}</td>
+            <td>{{ p.last_visit_at|date:"d M Y"|default:"—" }}</td>
+            <td>
+              <div class="doctor-patients-row-actions">
+                <a href="{% url 'core:doctor_patient_file' p.id %}" class="btn btn-outline btn-sm">Open file</a>
+                <a href="{% url 'core:doctor_patient_notes' p.id %}" class="btn btn-outline btn-sm">Add note</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon" aria-hidden="true">
+        <svg class="icon"><use href="#icon-users"/></svg>
+      </div>
+      <p class="empty-state-title">No patients yet</p>
+      <p class="small text-muted mb-0">When patients are assigned to your practice, they will appear here.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+

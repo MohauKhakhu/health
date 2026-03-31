@@ -1,0 +1,47 @@
+{% extends "layouts/premium_patient_shell.html" %}
+{% block title %}Symptom checker – Jalusi Med{% endblock %}
+{% block patient_topbar_title %}Pre-consultation{% endblock %}
+
+{% block app_main %}
+<div class="care-page">
+  <div class="care-page__intro">
+    <h1 class="care-page__h1">AI-assisted symptom check</h1>
+    <p class="care-page__lead">Describe what you’re experiencing. We highlight themes for your doctor — this is <strong>not</strong> a diagnosis or emergency triage.</p>
+  </div>
+
+  <div class="care-page__split">
+    <form method="post" class="glass-card care-form" novalidate>
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="id_symptoms">{{ form.symptoms.label }}</label>
+        {{ form.symptoms }}
+        {% if form.symptoms.help_text %}<p class="field-help">{{ form.symptoms.help_text }}</p>{% endif %}
+        {% if form.symptoms.errors %}<ul class="errorlist">{% for e in form.symptoms.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="form-group">
+        <label for="id_duration">{{ form.duration.label }}</label>
+        {{ form.duration }}
+      </div>
+      <div class="form-group">
+        <label for="id_severity">{{ form.severity.label }}</label>
+        {{ form.severity }}
+      </div>
+      <button type="submit" class="btn btn-primary">Generate summary for my doctor</button>
+    </form>
+
+    <aside class="glass-card care-highlights" aria-label="Highlights for your care team">
+      <h2 class="care-page__h2">For your clinician</h2>
+      {% if highlights %}
+        <ul class="highlight-list">
+          {% for line in highlights %}
+          <li>{{ line }}</li>
+          {% endfor %}
+        </ul>
+        <p class="care-page__muted small">Your doctor sees the full picture in context of your record and examination.</p>
+      {% else %}
+        <p class="care-page__muted">Submit the form to see orientation notes you can discuss at your visit.</p>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

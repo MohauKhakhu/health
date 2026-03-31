@@ -1,0 +1,78 @@
+{% extends "layouts/premium_doctor_shell.html" %}
+
+{% block title %}Prescriptions – Jalusi Med{% endblock %}
+
+{% block doctor_topbar_title %}Prescriptions{% endblock %}
+
+{% block app_main %}
+<div class="page-header">
+  <div class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'core:doctor_dashboard' %}">Doctor dashboard</a>
+    <span class="breadcrumb-sep">/</span>
+    <a href="{% url 'core:doctor_patients' %}">Patients</a>
+    <span class="breadcrumb-sep">/</span>
+    <a href="{% url 'core:doctor_patient_file' patient.id %}">{{ patient.full_name }}</a>
+    <span class="breadcrumb-sep">/</span>
+    <span>Prescriptions</span>
+  </div>
+  <h1 class="page-title">Prescriptions</h1>
+  <p class="text-muted">Create, edit and activate prescriptions. Drafts can be updated before finalizing.</p>
+</div>
+
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <div class="card-header">New / edit prescription</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+          </div>
+          {% endfor %}
+          <div class="form-actions">
+            <button type="submit" name="save" class="btn btn-primary">Save draft</button>
+            <button type="submit" name="activate" class="btn btn-outline">Mark as active</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-header">Existing prescriptions</div>
+      <div class="card-body p-0">
+        {% if prescriptions %}
+        <table class="data-table" role="grid">
+          <thead>
+            <tr>
+              <th>Drug</th>
+              <th>Directions</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rx in prescriptions %}
+            <tr>
+              <td>{{ rx.drug_name }}</td>
+              <td>{{ rx.directions|truncatechars:80 }}</td>
+              <td>{{ rx.status_display }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+          <p class="empty-state-title">No prescriptions yet</p>
+          <p class="small text-muted mb-0">Prescriptions you create for this patient will appear here.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

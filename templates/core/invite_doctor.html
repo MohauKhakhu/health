@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Invite doctor – Jalusi Med{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <a href="{% url 'core:admin_users' %}" class="back-link" style="display: inline-flex; align-items: center; gap: 0.35rem; color: var(--color-text-muted); font-size: 0.875rem; margin-bottom: 1rem;">
+    <svg class="icon icon--sm" focusable="false"><use href="#icon-arrow-left"/></svg>
+    Back to user management
+  </a>
+  <h1 class="page-title">Invite doctor</h1>
+  <p class="text-muted">Register a new doctor. They will receive an email to set their password and sign in. After signing in, they can update their profile (photo and specialization).</p>
+</div>
+
+<div class="card" style="max-width: 480px;">
+  <div class="card-header">Doctor details</div>
+  <div class="card-body">
+    <form method="post" action="">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="id_email">{{ form.email.label }}</label>
+        {{ form.email }}
+        {% if form.email.help_text %}<p class="form-text text-muted">{{ form.email.help_text }}</p>{% endif %}
+        {% if form.email.errors %}<ul class="errorlist">{% for e in form.email.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="form-group">
+        <label for="id_first_name">{{ form.first_name.label }}</label>
+        {{ form.first_name }}
+        {% if form.first_name.errors %}<ul class="errorlist">{% for e in form.first_name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="form-group">
+        <label for="id_last_name">{{ form.last_name.label }}</label>
+        {{ form.last_name }}
+        {% if form.last_name.errors %}<ul class="errorlist">{% for e in form.last_name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div style="display: flex; gap: 0.75rem; margin-top: 1.25rem;">
+        <button type="submit" class="btn btn-primary">Send invitation</button>
+        <a href="{% url 'core:admin_users' %}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

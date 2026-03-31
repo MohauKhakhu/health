@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Code lookup – Jalusi Med{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Code lookup</h1>
+  <p class="text-muted">ICD (diagnosis) and CPT (procedure) codes. No direct clinical data entry—assign codes from documented diagnoses/procedures.</p>
+</div>
+
+<form method="get" class="search-bar mb-2" role="search">
+  <input type="search" name="q" class="form-control" placeholder="Search by code or description…" value="{{ q }}" style="max-width: 320px;">
+  <button type="submit" class="btn btn-primary">Search</button>
+</form>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">ICD (diagnosis) codes</div>
+    <div class="card-body p-0">
+      {% if icd_codes %}
+      <table class="data-table" role="grid">
+        <thead>
+          <tr><th>Code</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          {% for c in icd_codes %}
+          <tr><td><strong>{{ c.code }}</strong></td><td>{{ c.description }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state">
+        <p class="small text-muted mb-0">No ICD codes found. Add codes in Django admin or run a seed command.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">CPT (procedure) codes</div>
+    <div class="card-body p-0">
+      {% if cpt_codes %}
+      <table class="data-table" role="grid">
+        <thead>
+          <tr><th>Code</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          {% for c in cpt_codes %}
+          <tr><td><strong>{{ c.code }}</strong></td><td>{{ c.description }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state">
+        <p class="small text-muted mb-0">No CPT codes found. Add codes in Django admin or run a seed command.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

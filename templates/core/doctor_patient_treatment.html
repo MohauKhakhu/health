@@ -1,0 +1,68 @@
+{% extends "layouts/premium_doctor_shell.html" %}
+
+{% block title %}Treatment plans – Jalusi Med{% endblock %}
+
+{% block doctor_topbar_title %}Treatment plans{% endblock %}
+
+{% block app_main %}
+<div class="page-header">
+  <div class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'core:doctor_dashboard' %}">Doctor dashboard</a>
+    <span class="breadcrumb-sep">/</span>
+    <a href="{% url 'core:doctor_patients' %}">Patients</a>
+    <span class="breadcrumb-sep">/</span>
+    <a href="{% url 'core:doctor_patient_file' patient.id %}">{{ patient.full_name }}</a>
+    <span class="breadcrumb-sep">/</span>
+    <span>Treatment plans</span>
+  </div>
+  <h1 class="page-title">Treatment plans</h1>
+  <p class="text-muted">Create and review structured treatment plans for this patient.</p>
+</div>
+
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <div class="card-header">New plan</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+          </div>
+          {% endfor %}
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save plan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-header">Existing plans</div>
+      <div class="card-body">
+        {% if plans %}
+        <ul class="list-unstyled">
+          {% for plan in plans %}
+          <li class="mb-2">
+            <strong>{{ plan.created_at|date:"d M Y" }}</strong>
+            <span class="small text-muted"> · {{ plan.status_display }}</span>
+            <p class="mt-1">{{ plan.summary|default:plan.body|truncatechars:140 }}</p>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty-state">
+          <p class="empty-state-title">No treatment plans yet</p>
+          <p class="small text-muted mb-0">Create a plan to track ongoing care, follow-ups and goals.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

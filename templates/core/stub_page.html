@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} – Jalusi Med{% endblock %}
+
+{% block content %}
+<div class="stub-page">
+  <div class="card">
+    <div class="card-body">
+      <div class="stub-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-construction"/></svg></div>
+      <h2 class="page-title">{{ page_title }}</h2>
+      <p class="text-muted">{{ stub_message }}</p>
+      <p class="small text-muted mb-2">This section is coming soon. Check back later or contact support if you need help.</p>
+      <a class="btn btn-outline" href="javascript:history.back()">Go back</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

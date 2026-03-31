@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Vitals – Jalusi Med{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'core:nurse_dashboard' %}">Nurse dashboard</a>
+    <span class="breadcrumb-sep">/</span>
+    <a href="{% url 'core:nurse_patients' %}">Patients</a>
+    <span class="breadcrumb-sep">/</span>
+    <span>Vitals</span>
+  </div>
+  <h1 class="page-title">Vitals for {{ patient.full_name }}</h1>
+  <p class="text-muted">Capture blood pressure, pulse, temperature, weight, SpO₂ and more for this encounter.</p>
+</div>
+
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <div class="card-header">New vitals</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+              <p class="small text-muted">{{ field.help_text }}</p>
+            {% endif %}
+            {{ field.errors }}
+          </div>
+          {% endfor %}
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save vitals</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-header">Recent vitals</div>
+      <div class="card-body p-0">
+        {% if recent_vitals %}
+        <table class="data-table" role="grid">
+          <thead>
+            <tr>
+              <th>Recorded at</th>
+              <th>BP</th>
+              <th>Pulse</th>
+              <th>Temp</th>
+              <th>SpO₂</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for v in recent_vitals %}
+            <tr>
+              <td>{{ v.recorded_at|date:"d M Y H:i" }}</td>
+              <td>{{ v.bp_systolic }}/{{ v.bp_diastolic }} mmHg</td>
+              <td>{{ v.pulse }} bpm</td>
+              <td>{{ v.temperature }} °C</td>
+              <td>{{ v.spo2 }}%</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+          <p class="empty-state-title">No vitals yet</p>
+          <p class="small text-muted mb-0">Once you save vitals for this patient, they will appear here.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

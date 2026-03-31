@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body_class %}premium-app{% endblock %}
+{% block nav %}{% endblock %}
+{% block content %}
+<div class="premium-layout">
+  <aside class="app-sidebar app-sidebar--doctor" aria-label="Doctor navigation" data-collapsible-sidebar>
+    <a href="{% url 'core:doctor_dashboard' %}" class="app-sidebar__brand">
+      <img src="{% static 'img/logo.png' %}" alt="" width="32" height="32" class="app-sidebar__logo">
+      <span>Jalusi Med</span>
+    </a>
+    <nav class="app-sidebar__nav">
+      <a href="{% url 'core:doctor_dashboard' %}" class="app-sidebar__link {% if request.resolver_match.url_name == 'doctor_dashboard' %}is-active{% endif %}">
+        <span class="app-sidebar__icon" aria-hidden="true"><svg class="icon"><use href="#icon-chart"/></svg></span>
+        Dashboard
+      </a>
+      <a href="{% url 'core:doctor_telehealth' %}" class="app-sidebar__link {% if request.resolver_match.url_name == 'doctor_telehealth' %}is-active{% endif %}">
+        <span class="app-sidebar__icon" aria-hidden="true"><svg class="icon"><use href="#icon-play"/></svg></span>
+        Telehealth
+      </a>
+      <a href="{% url 'core:doctor_patients' %}" class="app-sidebar__link {% if 'patient' in request.resolver_match.url_name %}is-active{% endif %}">
+        <span class="app-sidebar__icon" aria-hidden="true"><svg class="icon"><use href="#icon-users"/></svg></span>
+        Patients
+      </a>
+      <a href="{% url 'core:doctor_profile' %}" class="app-sidebar__link {% if request.resolver_match.url_name == 'doctor_profile' %}is-active{% endif %}">
+        <span class="app-sidebar__icon" aria-hidden="true"><svg class="icon"><use href="#icon-user"/></svg></span>
+        My settings
+      </a>
+    </nav>
+    <div class="app-sidebar__foot">
+      <a href="{% url 'core:home' %}" class="app-sidebar__muted">Home</a>
+      <a href="{% url 'core:logout' %}" class="app-sidebar__muted">Sign out</a>
+    </div>
+  </aside>
+  <div class="app-shell-main">
+    <header class="app-topbar">
+      <button type="button" class="sidebar-toggle-btn" data-sidebar-toggle aria-label="Collapse menu" aria-expanded="true">
+        <span aria-hidden="true">☰</span>
+      </button>
+      <p class="app-topbar__title">{% block doctor_topbar_title %}Clinical workspace{% endblock %}</p>
+      <div class="app-topbar__actions">
+        <span class="role-badge">Role: Doctor</span>
+        <details class="app-topbar__menu">
+          <summary class="app-topbar__menu-btn">Display</summary>
+          <div class="app-topbar__menu-panel">
+            {% include "components/a11y_controls.html" %}
+          </div>
+        </details>
+        <details class="app-topbar__menu">
+          <summary class="app-topbar__menu-btn">{{ user.get_full_name|default:user.email }}</summary>
+          <div class="app-topbar__menu-panel app-topbar__menu-panel--tight">
+            <a href="{% url 'core:doctor_profile' %}" class="app-topbar__menu-link">Account</a>
+            <a href="{% url 'core:doctor_profile' %}" class="app-topbar__menu-link">Settings</a>
+            <a href="{% url 'core:logout' %}" class="app-topbar__menu-link">Sign out</a>
+          </div>
+        </details>
+      </div>
+    </header>
+    <div class="app-main">
+      {% block app_main %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}

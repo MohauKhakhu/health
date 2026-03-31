@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body_class %}premium-app{% endblock %}
+{% block nav %}{% endblock %}
+{% block content %}
+<div class="premium-layout">
+  <aside class="app-sidebar" aria-label="Patient navigation" data-collapsible-sidebar>
+    <a href="{% url 'patient:dashboard' %}" class="app-sidebar__brand">
+      <img src="{% static 'img/logo.png' %}" alt="" width="32" height="32" class="app-sidebar__logo">
+      <span>Jalusi Med</span>
+    </a>
+    <nav class="app-sidebar__nav">
+      <a href="{% url 'patient:dashboard' %}" class="app-sidebar__link {% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}">
+        <span class="app-sidebar__icon" aria-hidden="true"><svg class="icon"><use href="#icon-chart"/></svg></span>
+        Dashboard
+      </a>
+      <a href="{% url 'patient:health_journey' %}" class="app-sidebar__link {% if request.resolver_match.url_name == 'health_journey' %}is-active{% endif %}">
+        <span class="app-sidebar__icon" aria-hidden="true"><svg class="icon"><use href="#icon-play"/></svg></span>
+        Health journey
+      </a>
+      <a href="{% url 'patient:symptom_checker' %}" class="app-sidebar__link {% if request.resolver_match.url_name == 'symptom_checker' %}is-active{% endif %}">
+        <span class="app-sidebar__icon" aria-hidden="true"><svg class="icon"><use href="#icon-beaker"/></svg></span>
+        Symptom checker
+      </a>
+      <a href="{% url 'patient:body_map' %}" class="app-sidebar__link {% if request.resolver_match.url_name == 'body_map' %}is-active{% endif %}">
+        <span class="app-sidebar__icon" aria-hidden="true"><svg class="icon"><use href="#icon-user"/></svg></span>
+        Body map
+      </a>
+      <a href="{% url 'patient:my_records' %}" class="app-sidebar__link {% if request.resolver_match.url_name == 'my_records' %}is-active{% endif %}">
+        <span class="app-sidebar__icon" aria-hidden="true"><svg class="icon"><use href="#icon-document"/></svg></span>
+        My records
+      </a>
+      <a href="{% url 'patient:appointments' %}" class="app-sidebar__link {% if 'appointment' in request.resolver_match.url_name %}is-active{% endif %}">
+        <span class="app-sidebar__icon" aria-hidden="true"><svg class="icon"><use href="#icon-calendar"/></svg></span>
+        Appointments
+      </a>
+      <a href="{% url 'patient:doctor_browse' %}" class="app-sidebar__link {% if request.resolver_match.url_name == 'doctor_browse' or request.resolver_match.url_name == 'doctor_specialty' %}is-active{% endif %}">
+        <span class="app-sidebar__icon" aria-hidden="true"><svg class="icon"><use href="#icon-users"/></svg></span>
+        Find a doctor
+      </a>
+      <a href="{% url 'patient:documents' %}" class="app-sidebar__link {% if request.resolver_match.url_name == 'documents' or request.resolver_match.url_name == 'document_upload' %}is-active{% endif %}">
+        <span class="app-sidebar__icon" aria-hidden="true"><svg class="icon"><use href="#icon-folder"/></svg></span>
+        Documents
+      </a>
+      <a href="{% url 'patient:payments' %}" class="app-sidebar__link {% if request.resolver_match.url_name == 'payments' or request.resolver_match.url_name == 'pay_invoice' %}is-active{% endif %}">
+        <span class="app-sidebar__icon" aria-hidden="true"><svg class="icon"><use href="#icon-money"/></svg></span>
+        Payments
+      </a>
+    </nav>
+    <div class="app-sidebar__foot">
+      <a href="{% url 'core:home' %}" class="app-sidebar__muted">Home</a>
+      <a href="{% url 'core:logout' %}" class="app-sidebar__muted">Sign out</a>
+    </div>
+  </aside>
+  <div class="app-shell-main">
+    <header class="app-topbar">
+      <button type="button" class="sidebar-toggle-btn" data-sidebar-toggle aria-label="Collapse menu" aria-expanded="true">
+        <span aria-hidden="true">☰</span>
+      </button>
+      <p class="app-topbar__title">{% block patient_topbar_title %}Patient portal{% endblock %}</p>
+      <div class="app-topbar__actions">
+        <details class="app-topbar__menu">
+          <summary class="app-topbar__menu-btn">Display settings</summary>
+          <div class="app-topbar__menu-panel">
+            {% include "components/a11y_controls.html" %}
+          </div>
+        </details>
+        <span class="app-topbar__user">{{ user.get_full_name|default:user.email }}</span>
+      </div>
+    </header>
+    <div class="app-main">
+      {% block app_main %}{% endblock %}
+    </div>
+  </div>
+</div>
+<a href="{% url 'patient:appointment_book' %}" class="fab-book" aria-label="Book appointment">
+  <svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="#icon-calendar"/></svg>
+  <span class="fab-book__label">Book</span>
+</a>
+{% endblock %}

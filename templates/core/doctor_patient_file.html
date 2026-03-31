@@ -1,0 +1,198 @@
+{% extends "layouts/premium_doctor_shell.html" %}
+
+{% block title %}Patient profile – Jalusi Med{% endblock %}
+{% block body_class %}premium-app doctor-patient-file{% endblock %}
+
+{% block doctor_topbar_title %}Patient file{% endblock %}
+
+{% block app_main %}
+<div class="dpf-layout">
+  <nav class="breadcrumb dpf-breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'core:doctor_dashboard' %}">Dashboard</a>
+    <span class="breadcrumb-sep">/</span>
+    <a href="{% url 'core:doctor_patients' %}">Patients</a>
+    <span class="breadcrumb-sep">/</span>
+    <span>{{ patient.full_name }}</span>
+  </nav>
+
+  <header class="dpf-header">
+    <h1 class="dpf-title">{{ patient.full_name }}</h1>
+    <p class="dpf-sub">Unified patient file with full clinical history, appointments, diagnoses and quick capture.</p>
+  </header>
+
+  <div class="dpf-grid">
+    <div class="dpf-main">
+      <div class="glass-card dpf-overview">
+        <h2 class="care-page__h2">Overview</h2>
+        <dl class="dpf-dl">
+          <dt>Date of birth</dt>
+          <dd>{{ patient.date_of_birth|date:"d M Y"|default:"—" }}</dd>
+          <dt>Contact</dt>
+          <dd>{{ patient.phone|default:"—" }} · {{ patient.email|default:"—" }}</dd>
+        </dl>
+      </div>
+
+      <div class="glass-card dpf-capture">
+        <div class="dpf-history__head">
+          <h2 class="care-page__h2 mb-0">New diagnosis & encounter details</h2>
+          <span class="doctor-patients-panel__badge">Quick capture</span>
+        </div>
+        <form method="post" class="dpf-capture-form">
+          {% csrf_token %}
+          <div class="dpf-capture-grid">
+            <div class="form-group">
+              <label for="{{ diagnosis_form.chief_complaint.id_for_label }}">Chief complaint</label>
+              {{ diagnosis_form.chief_complaint }}
+              {{ diagnosis_form.chief_complaint.errors }}
+            </div>
+            <div class="form-group">
+              <label for="{{ diagnosis_form.icd_code.id_for_label }}">ICD code (optional)</label>
+              {{ diagnosis_form.icd_code }}
+              {{ diagnosis_form.icd_code.errors }}
+            </div>
+            <div class="form-group dpf-capture-grid__wide">
+              <label for="{{ diagnosis_form.diagnosis_description.id_for_label }}">Diagnosis</label>
+              {{ diagnosis_form.diagnosis_description }}
+              {{ diagnosis_form.diagnosis_description.errors }}
+            </div>
+            <div class="form-group dpf-capture-grid__wide">
+              <label for="{{ diagnosis_form.clinical_notes.id_for_label }}">Clinical notes</label>
+              {{ diagnosis_form.clinical_notes }}
+              {{ diagnosis_form.clinical_notes.errors }}
+            </div>
+          </div>
+          <div class="dpf-actions">
+            <button type="submit" name="save" class="btn btn-primary btn-sm">Save draft</button>
+            <button type="submit" name="finalize" class="btn btn-outline btn-sm">Finalize now</button>
+            <a href="{% url 'core:doctor_patient_notes' patient.id %}" class="btn btn-outline btn-sm">Open full notes page</a>
+          </div>
+        </form>
+      </div>
+
+      <div class="glass-card dpf-history">
+        <div class="dpf-history__head">
+          <h2 class="care-page__h2 mb-0">History timeline</h2>
+          {% if timeline %}
+          <span class="notif-badge" title="Timeline events">{{ timeline|length }}</span>
+          {% endif %}
+        </div>
+        {% if timeline %}
+        <ul class="dpf-timeline-mini">
+          {% for item in timeline|slice:":8" %}
+          <li>
+            <time datetime="{{ item.at|date:'c' }}">{{ item.at|date:"j M Y" }}</time>
+            <span class="dpf-timeline-mini__kind">{{ item.kind_display|default:item.kind }}</span>
+            <span>{{ item.summary|truncatechars:70 }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="care-page__muted mb-0">No clinical history yet. Encounters and orders will populate this view.</p>
+        {% endif %}
+        <div class="dpf-actions">
+          <a href="{% url 'core:doctor_patient_notes' patient.id %}" class="btn btn-primary btn-sm">Clinical notes</a>
+          <a href="{% url 'core:doctor_patient_orders' patient.id %}" class="btn btn-outline btn-sm">Labs / imaging</a>
+          <a href="{% url 'core:doctor_patient_treatment' patient.id %}" class="btn btn-outline btn-sm">Treatment plans</a>
+        </div>
+      </div>
+
+      <div class="glass-card dpf-history">
+        <div class="dpf-history__head">
+          <h2 class="care-page__h2 mb-0">Past appointments</h2>
+          <span class="doctor-patients-panel__badge">{{ recent_appointments|length }}</span>
+        </div>
+        {% if recent_appointments %}
+          <ul class="dpf-rows">
+            {% for appt in recent_appointments %}
+              <li>
+                <time datetime="{{ appt.appointment_at|date:'c' }}">{{ appt.appointment_at|date:"d M Y H:i" }}</time>
+                <strong>{{ appt.get_status_display }}</strong>
+                <span>{{ appt.notes|default:"General consultation" }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="care-page__muted mb-0">No appointments recorded yet.</p>
+        {% endif %}
+      </div>
+
+      <div class="glass-card dpf-history">
+        <div class="dpf-history__head">
+          <h2 class="care-page__h2 mb-0">Encounter notes</h2>
+          <span class="doctor-patients-panel__badge">{{ recent_encounters|length }}</span>
+        </div>
+        {% if recent_encounters %}
+          <ul class="dpf-rows">
+            {% for enc in recent_encounters %}
+              <li>
+                <time datetime="{{ enc.encounter_date|date:'c' }}">{{ enc.encounter_date|date:"d M Y H:i" }}</time>
+                <strong>{{ enc.get_status_display }}</strong>
+                <span>{{ enc.clinical_notes|default:enc.chief_complaint|default:"Clinical encounter" }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="care-page__muted mb-0">No encounter notes yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <aside class="dpf-side glass-card" aria-label="Prescriptions and labs">
+      <h2 class="care-page__h2">Real-time prescribing</h2>
+      <p class="small care-page__muted">Open the prescription workspace for this patient. Lab results surface here when integrated.</p>
+      <a href="{% url 'core:doctor_patient_prescriptions' patient.id %}" class="btn btn-primary w-100 mb-1">Write prescription</a>
+      {% if latest_vitals %}
+      <div class="lab-alert">
+        <span class="lab-alert__icon" aria-hidden="true"><svg class="icon"><use href="#icon-chart"/></svg></span>
+        <div>
+          <strong>Latest vitals</strong>
+          <p class="small mb-0 care-page__muted">
+            {{ latest_vitals.recorded_at|date:"d M Y H:i" }}{% if latest_vitals.systolic and latest_vitals.diastolic %} · BP {{ latest_vitals.systolic }}/{{ latest_vitals.diastolic }}{% endif %}
+          </p>
+        </div>
+      </div>
+      {% endif %}
+      <div class="lab-alert">
+        <span class="lab-alert__icon" aria-hidden="true"><svg class="icon"><use href="#icon-beaker"/></svg></span>
+        <div>
+          <strong>Lab results</strong>
+          <p class="small mb-0 care-page__muted">Notification badge for new results — connect your LIS to populate.</p>
+        </div>
+        <span class="notif-badge notif-badge--pulse" aria-label="Pending review">!</span>
+      </div>
+
+      <div class="dpf-side-block">
+        <h3 class="care-page__h2 mb-0">Recent diagnoses</h3>
+        {% if recent_diagnoses %}
+          <ul class="dpf-side-list">
+            {% for dx in recent_diagnoses|slice:":8" %}
+              <li>
+                <strong>{{ dx.description }}</strong>
+                <span>{% if dx.icd_code %}{{ dx.icd_code }} · {% endif %}{{ dx.created_at|date:"d M Y" }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="small care-page__muted mb-0">No diagnoses captured yet.</p>
+        {% endif %}
+      </div>
+
+      <div class="dpf-side-block">
+        <h3 class="care-page__h2 mb-0">Recent prescriptions</h3>
+        {% if recent_prescriptions %}
+          <ul class="dpf-side-list">
+            {% for rx in recent_prescriptions %}
+              <li>
+                <strong>{{ rx.medication }}</strong>
+                <span>{{ rx.prescribed_at|date:"d M Y" }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="small care-page__muted mb-0">No prescriptions yet.</p>
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

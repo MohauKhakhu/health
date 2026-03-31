@@ -1,0 +1,120 @@
+{% extends "layouts/premium_doctor_shell.html" %}
+{% load static %}
+{% block title %}Patients – Jalusi Med{% endblock %}
+{% block doctor_topbar_title %}Clinical operations{% endblock %}
+
+{% block extra_css %}
+<style>
+  .site-footer { display: none; }
+</style>
+{% endblock %}
+
+{% block app_main %}
+<section class="doctor-patients-head glass-card glass-card--flat">
+  <div>
+    <h1 class="doctor-patients-head__title">Patients</h1>
+    <p class="doctor-patients-head__sub">Search and manage patient files from your clinical workspace.</p>
+  </div>
+  <div class="doctor-patients-head__actions">
+    <a href="{% url 'core:doctor_dashboard' %}" class="btn btn-outline btn-sm">Dashboard</a>
+    <a href="{% url 'core:doctor_telehealth' %}" class="btn btn-outline btn-sm">Telehealth</a>
+    {% if can_edit_demographics %}
+    <a href="{% url 'patients:patient_create' %}" class="btn btn-primary btn-sm">Add patient</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="doctor-patients-panel card">
+  <div class="card-header doctor-patients-panel__header">
+    <span>Patient directory</span>
+    {% if page_obj %}<span class="doctor-patients-panel__badge">{{ page_obj.paginator.count }} records</span>{% endif %}
+  </div>
+
+  <div class="card-body doctor-patients-toolbar">
+    <form method="get" class="jm-page-toolbar w-100" role="search" aria-label="Search patients">
+      <div class="jm-search">
+        <input type="search" name="q" class="form-control" placeholder="Search by name, ID, phone, email…" value="{{ request.GET.q }}" aria-label="Search query">
+        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+        {% if request.GET.q %}
+          <a class="btn btn-ghost btn-sm" href="{% url 'patients:patient_list' %}">Clear</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <div class="card-body p-0">
+    {% if patients %}
+    <div class="doctor-patients-table-wrap">
+      <table class="data-table doctor-patients-table" role="grid">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Contact</th>
+            <th>Last appointment</th>
+            <th>Latest diagnosis</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in patients %}
+          <tr>
+            <td>
+              <strong><a href="{% url 'core:doctor_patient_file' p.pk %}" class="doctor-patients-person__link">{{ p.full_name }}</a></strong>
+              {% if p.id_number %}<p class="mb-0 small text-muted">ID: {{ p.id_number }}</p>{% endif %}
+            </td>
+            <td>
+              <div>{{ p.phone|default:"—" }}</div>
+              <div class="small text-muted">{{ p.email|default:"" }}</div>
+            </td>
+            <td>
+              {% if p.last_appointment_at %}
+                <div>{{ p.last_appointment_at|date:"d M Y H:i" }}</div>
+                <div class="small text-muted">{{ p.last_appointment_status|default:"" }}</div>
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td>{{ p.latest_diagnosis|default:"No diagnosis recorded yet" }}</td>
+            <td style="text-align:right;">
+              <a class="btn btn-outline btn-sm" href="{% url 'core:doctor_patient_file' p.pk %}">Open file</a>
+              <a class="btn btn-primary btn-sm" href="{% url 'core:doctor_patient_file' p.pk %}">Add diagnosis</a>
+            </td>
+          </tr>
+          <tr class="doctor-patient-extra-row">
+            <td colspan="5">
+              <details class="doctor-patient-extra">
+                <summary>More info</summary>
+                <div class="doctor-patient-extra__grid">
+                  <p><strong>Practice:</strong> {{ p.practice.name }}</p>
+                  <p><strong>Last appointment:</strong> {{ p.last_appointment_at|date:"d M Y H:i"|default:"No appointment yet" }}</p>
+                  <p><strong>Latest diagnosis:</strong> {{ p.latest_diagnosis|default:"No diagnosis recorded yet" }}</p>
+                </div>
+              </details>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page_obj.has_other_pages %}
+    <div class="pagination-wrap px-3 py-2" style="border-top: 1px solid var(--color-border);">
+      {% if page_obj.has_previous %}
+        <a class="btn btn-ghost btn-sm" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Previous</a>
+      {% endif %}
+      <span class="text-muted small">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a class="btn btn-ghost btn-sm" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Next</a>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-users"/></svg></div>
+      <p class="empty-state-title">No patients found</p>
+      <p>Try a different search or add a new patient to get started.</p>
+      {% if can_edit_demographics %}<a class="btn btn-primary" href="{% url 'patients:patient_create' %}">Add a patient</a>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

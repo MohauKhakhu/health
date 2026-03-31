@@ -1,0 +1,30 @@
+{% extends "layouts/premium_doctor_shell.html" %}
+{% block title %}Telehealth – Jalusi Med{% endblock %}
+{% block doctor_topbar_title %}Video consultation{% endblock %}
+
+{% block app_main %}
+<div class="telehealth-page">
+  <div class="care-page__intro">
+    <h1 class="care-page__h1">Telehealth workspace</h1>
+    <p class="care-page__lead">Video session with a dedicated notes panel. Connect your WebRTC provider or embed Zoom / Teams in production.</p>
+  </div>
+  <div class="telehealth-grid">
+    <section class="telehealth-video glass-card" aria-label="Video">
+      <div class="telehealth-video__placeholder">
+        <svg class="icon icon--lg telehealth-video__icon" aria-hidden="true"><use href="#icon-play"/></svg>
+        <p class="mb-0">Video stream placeholder</p>
+        <p class="small care-page__muted mb-0">Wire <code>getUserMedia</code> or vendor SDK here.</p>
+      </div>
+    </section>
+    <aside class="telehealth-notes glass-card" aria-label="Consultation notes">
+      <h2 class="care-page__h2">Side-panel notes</h2>
+      <label class="sr-only" for="tele-notes">Clinical notes during call</label>
+      <textarea id="tele-notes" class="form-control telehealth-notes__area" rows="16" placeholder="SOAP notes, follow-ups, patient education…"></textarea>
+      <div class="telehealth-notes__actions">
+        <button type="button" class="btn btn-primary btn-sm">Save draft to EHR</button>
+        <span class="small care-page__muted">Local draft only until wired to encounters.</span>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

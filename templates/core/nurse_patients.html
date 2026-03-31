@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Nurse patients – Jalusi Med{% endblock %}
+
+{% block content %}
+<div class="dashboard-hero">
+  <h1 class="page-title">Assigned patients</h1>
+  <p class="text-muted">Today’s list of patients you can see and record vitals or notes for.</p>
+</div>
+
+<div class="card">
+  <div class="card-header">Patients</div>
+  <div class="card-body p-0">
+    {% if patients %}
+    <table class="data-table" role="grid">
+      <thead>
+        <tr>
+          <th>Patient</th>
+          <th>Next appointment</th>
+          <th>Location</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in patients %}
+        <tr>
+          <td>{{ p.full_name }}</td>
+          <td>{{ p.next_appointment_at|date:"d M Y H:i"|default:"—" }}</td>
+          <td>{{ p.location|default:"—" }}</td>
+          <td>
+            <div class="action-buttons">
+              <a href="{% url 'core:nurse_patient_vitals' p.id %}" class="btn btn-outline btn-sm">Vitals</a>
+              <a href="{% url 'core:nurse_patient_notes' p.id %}" class="btn btn-outline btn-sm">Notes</a>
+              <a href="{% url 'core:nurse_patient_observations' p.id %}" class="btn btn-outline btn-sm">Observations</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon" aria-hidden="true">
+        <svg class="icon"><use href="#icon-users"/></svg>
+      </div>
+      <p class="empty-state-title">No assigned patients</p>
+      <p class="small text-muted mb-0">When you are assigned to encounters they will appear here for quick access.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
